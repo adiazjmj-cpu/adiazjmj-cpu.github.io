@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Portable Notes</title>
+<meta name="description" content="Portable Notes collects nothing. Your notes live on your device and nowhere else.">
+<style>
+  :root{
+    --accent:#C96C68; --accent-dark:#ab5c58; --accent-soft:#f4e2e1;
+    --ink:#1c1c1e; --muted:#756A6D; --line:#EDE3E6; --bg:#FDF8F9; --card:#fff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 72px}
+  header{padding:36px 0 0}
+  .mark{width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1.7rem;font-weight:700;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  h1{font-size:2rem;line-height:1.15;margin:18px 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:.95rem}
+  .sub a{color:var(--accent-dark)}
+  .plain{margin-top:28px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:18px 20px}
+  .plain h2{margin:0 0 8px;font-size:1.05rem}
+  .plain p{margin:0}
+  section{margin-top:34px}
+  h2{font-size:1.3rem;margin:0 0 10px;letter-spacing:-.01em}
+  p{margin:0 0 12px}
+  ul{margin:0 0 12px;padding-left:22px}
+  li{margin:5px 0}
+  a{color:var(--accent-dark)}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.95rem}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .note-from-andy{margin-top:40px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:20px 22px}
+  .note-from-andy h2{margin:0 0 10px;font-size:1.15rem}
+  .note-from-andy p{margin:0 0 12px}
+  .note-from-andy p:last-child{margin:0}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.92rem}
+  footer a{color:var(--accent-dark)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">P</div>
+    <h1>Privacy Policy — Portable Notes</h1>
+    <p class="sub">Portable Notes v39 &middot; Last updated: 25 November 2026 &middot; Developer: Andy (adiazjmj-cpu) &middot; <span class="badge">No data collected</span></p>
+  </header>
+  <div class="plain">
+    <h2>In plain English</h2>
+    <p>Portable Notes collects nothing about you. Your notes live on your device and nowhere else. There is no account, no analytics, no advertising, and no server that ever sees your notes. You can delete everything by clearing the app's data or deleting the app. This page explains exactly what that means, in full, so you never have to take it on trust.</p>
+  </div>
+  <section>
+    <h2>1. Who makes Portable Notes</h2>
+    <p>Portable Notes is made by Andy, one person, not a company. There is no team, no data department, and no third party that receives anything from the app. When this policy says "we", it means Andy. If you have a question about it, you are writing to the same person who wrote the app.</p>
+  </section>
+  <section>
+    <h2>2. What Portable Notes collects</h2>
+    <p><b>Nothing.</b> Portable Notes does not collect, store, or transmit any personal data. That includes:</p>
+    <ul>
+      <li>No name, email address, or contact details — there is no account to sign into.</li>
+      <li>No usage data, analytics, or crash reports — the app does not measure how you use it.</li>
+      <li>No advertising identifiers, and no advertising of any kind.</li>
+      <li>No device identifiers, location, or contacts.</li>
+      <li>No content of your notes, notebooks, or files — the app never reads them off your device.</li>
+    </ul>
+    <p>On the App Store, Portable Notes declares that it collects no data. That declaration is accurate, and this policy is the longer version of it.</p>
+  </section>
+  <section>
+    <h2>3. Where your notes live</h2>
+    <p>On your device, and only there. Notes are stored in your device's own storage:</p>
+    <ul>
+      <li><b>IndexedDB</b> — the working store the app reads and writes as you type.</li>
+      <li><b>localStorage</b> — small settings and interface state only.</li>
+      <li><b>A local file mirror</b> — a durable copy of your notes kept as files in the app's own storage on your device, so your notes survive even if the working store is ever cleared. It is still on your device; it is not a cloud copy.</li>
+    </ul>
+    <p>Nothing is uploaded, synced, or backed up anywhere unless you choose to export it yourself. There is no cloud, no account, and no server to go down — the app works offline indefinitely, and your notes are yours even if you never connect to the internet again.</p>
+  </section>
+  <section>
+    <h2>4. What ever leaves your device</h2>
+    <p>Almost nothing, and only when you ask it to. The only two ways anything leaves your device are:</p>
+    <table>
+      <tr><th>What</th><th>When</th><th>Where it goes</th></tr>
+      <tr><td><b>Web clips</b></td><td>Only when you paste a link and ask to clip it</td><td>The app fetches that one page, to get its title. Only that page, only then.</td></tr>
+      <tr><td><b>Exports and backups</b></td><td>Only when you choose to export</td><td>Wherever you tell it to — your device, your drive. The file is yours from then on.</td></tr>
+    </table>
+    <p>Nothing else ever leaves the device. The app makes no other network requests on its own.</p>
+  </section>
+  <section>
+    <h2>5. Exports and backups</h2>
+    <p>When you export a note or a backup (.weave, .md, .txt, .html, .enex), the file goes where you tell it to — your device, your drive. Exported files are plain files; keep them somewhere safe. Portable Notes does not encrypt exported files, and it does not keep a copy after you export. If you share an exported file with someone, that is your choice, and the app has no part in it after the export.</p>
+  </section>
+  <section>
+    <h2>6. Permissions</h2>
+    <p>Portable Notes asks for only three things, and only at the moment you use the feature that needs them:</p>
+    <ul>
+      <li><b>Microphone</b> — only when you record a voice note.</li>
+      <li><b>Photos</b> — only when you add a photo to a page.</li>
+      <li><b>Files</b> — only the files you choose to import or export.</li>
+    </ul>
+    <p>It asks for nothing else. It does not access your contacts, your location, your calendar, or any other app's data, and it never uses a permission except at the moment you use the feature.</p>
+  </section>
+  <section>
+    <h2>7. Accounts, subscriptions, and advertising</h2>
+    <p>There is no account, no sign-in, no subscription, no in-app purchase, and no advertising in Portable Notes. There is nothing to log into and nothing to pay for. If you want to support Portable, that is voluntary and happens on the website, not in the app — supporting it never unlocks anything, because nothing is locked.</p>
+  </section>
+  <section>
+    <h2>8. Security — and its honest limit</h2>
+    <p>Because there is no server, there is no server to be breached and no database of users to leak. Your notes are protected by your own device's security — its passcode, its encryption, and its lock screen. That is the whole of it, and it is worth stating the limit plainly: Portable Notes does not have its own separate passcode lock, so anyone holding your unlocked device can open the app. Keep your device locked, and your notes are as private as the device itself.</p>
+  </section>
+  <section>
+    <h2>9. Children</h2>
+    <p>Portable Notes collects nothing from anyone, including children. There is no age gate because there is nothing to gate — no account, no data collection, no advertising, and no contact with any server.</p>
+  </section>
+  <section>
+    <h2>10. Your choices</h2>
+    <p>Because there is no account, there is nothing to close and nothing to request a copy of — you already have the only copy, on your device. You can:</p>
+    <ul>
+      <li><b>Export everything</b> at any time, in open formats you can take anywhere.</li>
+      <li><b>Delete everything</b> by clearing the app's data or deleting the app. That removes the working store, the settings, and the local file mirror.</li>
+      <li><b>Use it entirely offline</b> — no feature needs a connection, except a web clip you ask for.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>11. Changes to this policy</h2>
+    <p>If this policy changes, the date at the top changes, and significant changes will be noted on the Portable website. The current policy always lives at this address. The change log below records every version, so you can see exactly what changed and when.</p>
+    <table>
+      <tr><th>Date</th><th>What changed</th></tr>
+      <tr><td><b>25 November 2026</b></td><td>First published. Covers Portable Notes v39: no data collected; on-device storage (IndexedDB, localStorage, local file mirror); web clips and exports only when you ask; permissions only at the moment of use; no account, subscription, or advertising. A separate "A note from Andy" blurb, below the policy, tells why the app exists and how it is sustained.</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>12. Contact</h2>
+    <p>Questions about this policy? Write to Andy through the support page: <a href="https://adiazjmj-cpu.github.io/support.html">adiazjmj-cpu.github.io/support.html</a>. You are writing to the person who made the app, and who wrote this policy.</p>
+  </section>
+  <aside class="note-from-andy" aria-label="A note from Andy">
+    <h2>A note from Andy</h2>
+    <p><b>Why this app exists.</b> Portable Notes began during the great Microsoft 365 outage of 2026. When Microsoft 365 lapsed, OneDrive went over its free limit, and OneNote — where years of notes lived — went read-only. The notes were still there, but they could not be edited, moved, or trusted to stay. A cloud service had locked a person out of their own work. Portable Notes exists so that never happens again: notes that live on your device, in an open format, with no account, no cloud, and no one who can lock you out, shut the service down, or sell what you wrote. If the internet goes down worldwide tomorrow, your notes are still there, still editable, still yours. That is not a feature. It is the whole point.</p>
+    <p><b>How it is sustained.</b> Because Portable Notes is built to the highest privacy — no data, no ads, no cloud, no account — it does not earn money the way most apps do. It does not sell your data (there is none to sell), it does not show ads, and it does not charge a subscription. Instead, it depends on the generosity of people who believe in having control of their own data instead of handing it to a cloud. If you believe in that too, you can support Portable voluntarily — on the website, through <a href="https://ko-fi.com/andresdiaz420">Ko-fi</a> — and that support is what keeps the app free, private, and improving.</p>
+    <p><b>For posterity.</b> No matter what happens to the App Store version — if it ever comes down, or if development stops — the Portable suite overview on GitHub will remain up, and the webapp version of Portable Notes will be there for posterity: free, working offline once installed, with no account needed. Find it at the <a href="https://adiazjmj-cpu.github.io/portable-suite.html">Portable suite overview</a>.</p>
+  </aside>
+  <footer>
+    <p>This policy covers the <b>Portable Notes app</b> only. The Portable website has <a href="https://adiazjmj-cpu.github.io/privacy-site.html">its own privacy page</a>. Each Portable app has its own policy; this one is for Notes.</p>
+  </footer>
+</main>
+</body>
+</html>
