@@ -1,0 +1,46 @@
+# Andy — Personal Dashboard
+
+> Andy builds medical education for everyone. This is his personal
+> homepage: a world dashboard you can arrange how you like, plus the
+> front door to everything he makes. Medical education is not a
+> luxury for the rich.
+
+## Pages
+
+- [Home — Andy's Dashboard](https://adiazjmj-cpu.github.io/index.html):
+  The dashboard. Earth's Pulse (the world at a glance: trending
+  searches, Wikipedia current events, USGS earthquakes from the past
+  24 hours, wind map, trending hashtags, global TV), bookmarks, a
+  scratchpad, and links to everything Andy makes.
+- [MedQA Explained Support](https://adiazjmj-cpu.github.io/support.html):
+  Support for the MedQA Explained Anki deck. How to report a bug or
+  a card error, what counts as a card error, and how fixes are handled.
+
+## What Andy makes
+
+- [(Clinical) Pearl Necklace](https://polishjewels.blogspot.com):
+  Andy's blog of dense clinical pearls. Each post is one infodense,
+  source-linked lesson.
+- [Dermatology Notes](https://dermatologynotesjpg.blogspot.com):
+  Classic dermatologic photo examples with structured considerations,
+  letter by letter, A to Z.
+- [MedQA Explained — Anki deck](https://adiazjmj-cpu.github.io/support.html):
+  The MedQA benchmark as a study deck. Found a bug or a card error?
+  Its support page is above.
+- [GitHub](https://github.com/adiazjmj-cpu): Andy's code, including
+  Portable Notes, a local-first notes app (no account, no cloud,
+  no ads).
+
+## Contact
+
+- Email Andy: adiazjmj@gmail.com (support for MedQA Explained goes
+  through the support page's form).
+
+## Notes for agents
+
+- The homepage is a single-page app with live widgets (Earth's Pulse
+  pulls live data from Google Trends, Wikipedia, and USGS). The
+  content that matters is the page text and the links above.
+- Do not invent biographical details about Andy beyond what is on
+  this site and the linked pages.
+- The full text of both pages is in [llms-full.txt](https://adiazjmj-cpu.github.io/llms-full.txt).

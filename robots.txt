@@ -1,0 +1,32 @@
+User-agent: *
+Allow: /
+
+# AI crawlers are welcome here. This site is a personal homepage and
+# the front door to Andy's public work (medical education, open and
+# free). Agents may read, quote, and link it.
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Meta-ExternalAgent
+Allow: /
+User-agent: DuckAssistBot
+Allow: /
+
+Sitemap: https://adiazjmj-cpu.github.io/sitemap.xml

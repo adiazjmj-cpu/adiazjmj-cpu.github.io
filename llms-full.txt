@@ -1,0 +1,374 @@
+# Andy — Personal Dashboard (full text)
+
+Source: https://adiazjmj-cpu.github.io/ — the full readable text of the
+homepage and the MedQA Explained support page, for AI agents.
+
+---
+
+# Homepage
+
+Andy — Your Dashboard
+
+[A.
+AndyPersonal homepage](index.html)
+
+[Dashboard](index.html)
+[Pearl Necklace ↗](https://polishjewels.blogspot.com)
+[Dermatology Notes ↗](https://dermatologynotesjpg.blogspot.com)
+[GitHub ↗](https://github.com/adiazjmj-cpu)
+[Portable Suite](portable-suite.html)
+[MedQA Anki Support →](support.html)
+
+Today
+
+# HelloI'm Andy — I build medical education for everyone.
+
+I'm a one-person team making study tools around minimum diagnostic criteria, mechanism, and clear reasoning , because medical education is not a luxury for the rich. This page is yours, though — arrange it how you like, and it will be just as you left it when you come back.
+
+Finding your local weather…
+
+Make it yours — your name:
+
+Google
+DuckDuckGo
+Wikipedia
+YouTube
+Amazon
+
+Search
+
+Quick links
+[Google](https://www.google.com)
+[Amazon](https://www.amazon.com)
+[eBay](https://www.ebay.com)
+[Wikipedia](https://en.wikipedia.org)
+[Maps](https://maps.google.com)
+[YouTube](https://www.youtube.com)
+[ChatGPT](https://chatgpt.com)
+[Perplexity](https://www.perplexity.ai)
+[Twitter / X](https://x.com)
+[Finance](https://finance.yahoo.com)
+[IMDB](https://www.imdb.com)
+[ESPN](https://www.espn.com)
+[Dictionary](https://www.dictionary.com)
+[Thesaurus](https://www.thesaurus.com)
+
+Earth's Pulse · World Dashboard
+
+## The world, at a glance — your home base.
+
+Come as you are — this is a quiet room with the whole world in it. What's trending, what's happening, what's shaking, what's flying and sailing. Stay as long as you like; everything here is patient, and it will all be here when you come back.
+
+Today
+The world keeps turning — and so do you. Here is the short version, so you can start the day knowing, not worrying.
+One thing to feel prepared about: know where your nearest hospital is, just in case.
+
+🔥 What's trending what the world is searching for, right now
+
+← Back
+Home
+⛶ Expand
+[Open ↗](https://trends.google.com/trends/hottrends/visualize?nrow=2&ncol=2)
+
+Google Trends is taking a breather — it's still right here when you want it.
+[Visit Google Trends ↗](https://trends.google.com/trends/hottrends/visualize?nrow=2&ncol=2)
+
+📰 Current events Wikipedia's portal, read here at home
+
+← Back
+Home
+⛶ Expand
+[Open ↗](https://en.wikipedia.org/wiki/Portal:Current_events)
+
+Loading today's current events…
+
+The current-events page is taking a breather — you can read it directly, and it'll be here when you come back.
+[Open the portal ↗](https://en.wikipedia.org/wiki/Portal:Current_events)
+
+⛶ Fullscreen split view
+
+🌍
+
+### Earthquakes — past 24 hours
+
+USGS · LIVE
+[Open map ↗](https://earthquake.usgs.gov/earthquakes/map/)
+
+Listening for the earth…
+
+🌬️ Live wind, currents & temperature so you can see the earth breathing
+
+⛶ Expand
+[Open full ↗](https://earth.nullschool.net/)
+
+This one is taking a breather — you can open it directly, it's right there.
+[Open earth.nullschool.net ↗](https://earth.nullschool.net/)
+
+#️⃣ Trending hashtags — global map what the world is talking about, mapped
+
+⛶ Expand
+[Open full ↗](https://www.tweeplers.com/map/hashtags/)
+
+This one is taking a breather — you can open it directly, it's right there.
+[Open the hashtag map ↗](https://www.tweeplers.com/map/hashtags/)
+
+📺 Global TV television from everywhere, gathered in one place
+
+⛶ Expand
+[Open full ↗](https://famelack.com)
+
+This one is taking a breather — you can open it directly, it's right there.
+[Open Global TV ↗](https://famelack.com)
+
+### More of the world
+
+And a few more doors, if you'd like them — each one opens in a new tab, and home is right here when you come back.
+
+[🚨RSOE EDIS — World Monitor
+One map for everything the world is coping with — storms, quakes, conflicts, health alerts.
+opens in a new tab ↗](https://rsoe-edis.org/eventMap)
+[🌐World Monitor — the inspiration
+The free globe-and-feeds "war room" that sparked this whole dashboard.
+opens in a new tab ↗](https://github.com/koala73/worldmonitor)
+[⚡Live Lightning Map
+Every lightning strike, the second it lands.
+opens in a new tab ↗](https://www.lightningmaps.org/)
+[✈️Live Flight Tracker
+The planes overhead right now — where they're going, and who's aboard.
+opens in a new tab ↗](https://www.flightradar24.com/airport/dus)
+[🚢Live Marine Traffic
+The ships on every sea, and the stories they carry.
+opens in a new tab ↗](https://www.marinetraffic.com/en/ais/home/)
+[📊Visual Capitalist: Elements
+The world's numbers, drawn beautifully so they finally make sense.
+opens in a new tab ↗](https://elements.visualcapitalist.com/)
+[📼RetroTV
+A little joy from another decade, for when the news gets heavy.
+opens in a new tab ↗](https://80s.myretrotvs.com)
+[🛩️GeoFS Flight Simulator
+Fly the planet yourself, right in the browser.
+opens in a new tab ↗](https://www.geo-fs.com/geofs.php)
+[📻Radio Garden
+Spin the globe and listen in on a morning show somewhere far away.
+opens in a new tab ↗](https://radio.garden)
+[🗞️Upstract — Headlines at a Glance
+The day's headlines, gathered into one calm glance.
+opens in a new tab ↗](https://upstract.com)
+[🗳️Ballotpedia
+Elections, ballots, and the people on them — plain and clear.
+opens in a new tab ↗](https://ballotpedia.org/Main_Page)
+
+Home
+Bookmarks
+Notes
+Updates
+
+Saved in this browser
++ Add widget
+Reset page
+
+### Your bookmarks
+
+The same links as your Quick Links widget — edit them in either place. Add any site you like; they're saved in this browser.
+
+Add bookmark
+
+### Notes
+
+A scratchpad that's here when you come back. The same notes appear in the Notes widget, if you add it to your Home tab.
+
+[### (Clinical) Pearl Necklace
+
+Andy's blog of infodense clinical pearls — each post one dense, source-linked lesson. Newest pearls are on the blog itself.
+Read the latest pearls ↗](https://polishjewels.blogspot.com)
+[### Dermatology Notes
+
+Classic dermatologic photo examples with structured considerations, letter by letter, A to Z — updated as new letters land.
+See the latest letters ↗](https://dermatologynotesjpg.blogspot.com)
+[### MedQA Explained — Anki deck
+
+The MedQA benchmark as a study deck. Found a bug or a card error? Its support page is the one place to report it.
+Go to MedQA Anki Support →](support.html)
+
+### Andy's corner
+
+Everything Andy makes lives on his own sites — visit them first-hand rather than reading about them here.
+
+[Pearl Necklace ↗](https://polishjewels.blogspot.com)
+[Dermatology Notes ↗](https://dermatologynotesjpg.blogspot.com)
+[GitHub ↗](https://github.com/adiazjmj-cpu)
+[Email Andy](mailto:adiazjmj@gmail.com)
+
+## Add a widget
+
+✕
+
+Your dashboard, your call. Add what you want, remove what you don't, drag widgets by their handle to rearrange them. Everything is saved in this browser, ready when you come back.
+
+[A.Andy](index.html)
+Andy's homepage — a dashboard you make your own. Your layout and widgets are saved only in your own browser. MedQA Anki support is on its own dedicated page, linked above.
+[Cursor icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/cursor)
+
+[Dashboard](index.html)
+[MedQA Support](support.html)
+[Portable Suite](portable-suite.html)
+[Pearl Necklace ↗](https://polishjewels.blogspot.com)
+[Dermatology Notes ↗](https://dermatologynotesjpg.blogspot.com)
+[GitHub ↗](https://github.com/adiazjmj-cpu)
+
+Glimmer
+
+☕
+
+glimmer · resting at perch
+
+✕
+
+Glimmer
+your guide to this page
+
+✕
+
+▶ Take the tour
+Explain something
+🎙 Narrate
+⌂ Call home
+↺ Replay greeting
+Rest for now
+
+‹ Prev
+⏸ Pause
+Next ›
+End tour
+
+Your guide is Glimmer — he designed this page and knows every corner of it.
+
+---
+
+# MedQA Explained Support
+
+MedQA Explained Support — Andy
+
+[A.
+AndyPersonal homepage](index.html)
+
+[Dashboard](index.html)
+[Pearl Necklace ↗](https://polishjewels.blogspot.com)
+[Dermatology Notes ↗](https://dermatologynotesjpg.blogspot.com)
+[GitHub ↗](https://github.com/adiazjmj-cpu)
+[MedQA Anki Support →](support.html)
+
+[← Back to the dashboard](index.html)
+
+● Dedicated page · MedQA Anki support only
+
+# MedQA Explained Support
+
+This single page exists only for one thing: support for the MedQA Explained Anki deck. Report a bug, flag a card error, or suggest a fix — here, and nowhere else on the site.
+
+About the deck — MedQA Explained
+“Are you smarter than a healthbot? MedQA is a large-scale, multiple-choice question-answering (QA) benchmark and dataset designed to evaluate the medical knowledge and clinical reasoning capabilities of artificial intelligence and natural language processing (NLP) models. MedQA serves as a standard testbed to measure how well large language models (LLMs) understand complex medical concepts, synthesize patient vignettes, and arrive at clinical diagnoses .”
+This deck turns that machine benchmark around for human learners — the same vignettes, with the pivot, the trap, and the criteria made explicit on every card.
+
+What a card looks like
+
+## Sample card
+
+If you're reporting a card, compare it to this format — and quote the topic or a few words from the vignette so I can find yours fast.
+
+### The pivot
+The one finding that decides the item — named on every card.
+
+### The trap
+The tempting wrong answer, labelled — usually a diagnosis that fails its own criteria.
+
+### Criteria, not vibes
+Checked against minimum diagnostic criteria. If it doesn't meet them, the card says so.
+
+### Mechanism first
+No fact without why it's true — pathophysiology outward.
+
+M MedQA Explained
+12 new 3 learn 41 due
+
+Cardiovascular · Sample card
+A 58-year-old man presents with 2 hours of crushing substernal chest pain radiating to his left arm. He is diaphoretic and nauseated. An ECG shows ST-segment elevation in leads V1–V4 .
+Occlusion of which artery is most likely responsible?
+
+A Right coronary artery
+B Left anterior descending artery
+C Left circumflex artery
+D Posterior descending artery
+
+B — Left anterior descending artery
+Leads V1–V4 look at the anterior wall and septum , the territory of the LAD. The right coronary artery supplies the inferior wall — it would light up II, III, and aVF instead.
+Pivot The lead group names the wall, the wall names the artery. Anterior (V1–V4) = LAD, every time.
+
+Show answer
+
+Again <1m
+Hard 6m
+Good 10m
+Easy 4d
+
+// sample card in the deck's format — pick an answer, then reveal
+
+Support desk — MedQA Explained only
+
+## Report a bug or card error
+
+This form sends your report straight from this page to Andy, and automatically adds (MedQA Anki Support) to the end of your subject line — so deck reports are filed the moment they land. His email address is not shown anywhere on this page, and you do not need a mail app. It only handles MedQA Anki support.
+
+✓ Name the card. Topic, diagnosis, or a few words from the vignette.
+✓ Say what you expected. What the answer/explanation should say.
+✓ Source it if you can. A guideline or paper makes a fix faster.
+✓ Technical bug? Add Anki version + desktop / iOS / Android / AnkiWeb.
+
+Your name
+Your email (so I can reply)
+
+Report type
+
+Bug report
+Card error — wrong answer or explanation
+Medical accuracy concern
+Typo or formatting
+Card won't display / sync issue
+Feature or card suggestion
+Other
+
+Card or topic (optional)
+
+Subject
+Details
+Send report
+Sends directly from this page — no mail app needed. Subject will end with (MedQA Anki Support).
+
+LIVE PREVIEW — YOUR REPORT
+
+To Andy — MedQA Explained support
+Subject Your subject (MedQA Anki Support)
+Start typing and your message takes shape here — exactly as it will arrive.
+
+Sent through a form service straight to Andy's inbox — his email address is never displayed on this page.
+
+### What counts as a card error?
+A keyed answer that's wrong, an explanation that contradicts its own criteria, or a vignette detail that doesn't support the answer. Cite the source that settles it if you can.
+
+### How are fixes handled?
+Explain, don't delete: the original claim stays visible with the correction explained beside it, so learners who already studied the card can see what changed and why.
+
+### Not about the deck?
+Then you're on the wrong page — this page is only for MedQA Anki support. For everything else, head back to [the dashboard](index.html).
+
+[← Return to the dashboard](index.html)
+
+[A.Andy](index.html)
+You are on the dedicated MedQA Explained support page — its own page, so it can be linked directly from the Anki deck. Andy's homepage is the dashboard.
+[Cursor icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/cursor)
+
+[Dashboard](index.html)
+[MedQA Support](support.html)
+[Pearl Necklace ↗](https://polishjewels.blogspot.com)
+[Dermatology Notes ↗](https://dermatologynotesjpg.blogspot.com)
+[GitHub ↗](https://github.com/adiazjmj-cpu)
