@@ -131,15 +131,15 @@
           <span class="tag">If macOS says the app is “damaged”</span>
         </div>
       </div>
-      <p>When you open the Mac app for the first time, macOS may say <b>“Pocket Notes.app is damaged and can’t be opened. You should move it to the Trash.”</b> The app is <b>not</b> damaged. It says this because the app is unsigned: signing a Mac app needs an Apple Developer ID certificate, which requires the Apple Developer Program at $99 a year. Portable Notes is free, so there’s no budget for that yet — and the “Open Anyway” button doesn’t appear for this kind of block.</p>
+      <p>When you open the Mac app for the first time, macOS may say <b>“Portable Notes.app is damaged and can’t be opened. You should move it to the Trash.”</b> The app is <b>not</b> damaged. It says this because the app is unsigned: signing a Mac app needs an Apple Developer ID certificate, which requires the Apple Developer Program at $99 a year. Portable Notes is free, so there’s no budget for that yet — and the “Open Anyway” button doesn’t appear for this kind of block.</p>
       <p style="margin-top:10px">To open it, do this once:</p>
       <ol>
         <li>Open <b>System Settings → Privacy &amp; Security → Full Disk Access</b>. Click <b>+</b> and add <b>Terminal</b> (in Applications → Utilities), and make sure its switch is on.</li>
         <li>Open <b>Terminal</b> and run this command:</li>
       </ol>
-      <code class="cmd">xattr -cr /Applications/Pocket\ Notes.app</code>
+      <code class="cmd">xattr -cr /Applications/Portable\ Notes.app</code>
       <ol start="3">
-        <li>Open <b>Pocket Notes</b> from Applications. It will open normally from then on.</li>
+        <li>Open <b>Portable Notes</b> from Applications. It will open normally from then on.</li>
       </ol>
       <p style="margin-top:10px">You only need to do this once. Windows and the iPhone/iPad webapp don’t need this step.</p>
     </section>
@@ -207,12 +207,12 @@
 <script>
 (function(){
   "use strict";
-  // ---- Download links (v39.0.0 Release — VERIFY asset filenames at deploy (pattern carried from v38.0.0)) ----
+  // ---- Download links (v39.0.1 Release — VERIFY asset filenames at deploy (pattern carried from v38.0.0)) ----
   var DL = {
-    macArm:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.0/Pocket.Notes_39.0.0_aarch64.dmg",
-    macIntel:"https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.0/Pocket.Notes_39.0.0_x64.dmg",
-    winMsi:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.0/Pocket.Notes_39.0.0_x64_en-US.msi",
-    winExe:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.0/Pocket.Notes_39.0.0_x64-setup.exe",
+    macArm:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.1/Portable.Notes_39.0.1_aarch64.dmg",
+    macIntel:"https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.1/Portable.Notes_39.0.1_x64.dmg",
+    winMsi:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.1/Portable.Notes_39.0.1_x64_en-US.msi",
+    winExe:  "https://github.com/adiazjmj-cpu/pocket-notes/releases/download/v39.0.1/Portable.Notes_39.0.1_x64-setup.exe",
     webapp:  "https://adiazjmj-cpu.github.io/portable-notes/"
   };
   var $ = function(id){ return document.getElementById(id); };
