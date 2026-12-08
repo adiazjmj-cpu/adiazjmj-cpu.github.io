@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Fidget — Spin the Earth, Learn the Flags</title>
+<meta name="description" content="Earth Fidget is a globe fidget for iPhone: spin the Earth under a Milky Way sky, tap countries, learn their flags, and collect passport stamps. Coming soon to iPhone.">
+<style>
+  :root{
+    --ink:#1c1c1e; --ink-2:#4a4a52; --muted:#8a8a93;
+    --line:#e5e5ea; --line-strong:#d1d1d6;
+    --bg:#ffffff; --surface:#f6f6f8;
+    --teal:#0a6b54; --teal-bright:#0d7f64; --teal-soft:#e3f0eb; --teal-ghost:#eef6f2;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.1;letter-spacing:-.015em;margin:0}
+  p{margin:0}
+  a{color:var(--teal)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 64px}
+  .topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:920px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.06rem}
+  .brand-mark{width:34px;height:34px;border-radius:10px;flex:none;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:monospace;font-weight:600;font-size:.95rem;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brand small{display:block;font-family:monospace;font-weight:500;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .topbar a.home-link{margin-left:auto;color:var(--ink-2);text-decoration:none;font-size:.92rem;font-weight:600;padding:9px 13px;border-radius:999px}
+  .topbar a.home-link:hover{background:var(--teal-ghost);color:var(--ink)}
+  .kicker{font-family:monospace;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:block;margin:28px 0 12px}
+  h1{font-size:2.6rem}
+  .lede{color:var(--ink-2);font-size:1.12rem;max-width:640px;margin-top:14px}
+  .coming{display:inline-block;margin-top:20px;background:var(--teal-ghost);border:1px solid var(--teal-soft);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--teal);font-weight:700}
+  .features{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .feature{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:#fff}
+  .feature .icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;color:#fff;background:linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)}
+  .feature h3{font-size:1.15rem;margin-top:14px}
+  .feature p{color:var(--ink-2);margin-top:8px}
+  .note{margin-top:32px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.95rem}
+  .note b{color:var(--ink-2)}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 20px}
+  @media (max-width:600px){ h1{font-size:2rem} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../"><span class="brand-mark">A</span><span>Andy<small>Personal site</small></span></a>
+    <a class="home-link" href="../">← Home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <span class="kicker">Earth Fidget</span>
+  <h1>Spin the Earth.<br>Learn the flags.</h1>
+  <p class="lede">A globe you can fidget with. Spin the planet under a Milky Way sky, tap any country to see its name and flag, then test yourself in the flag quiz and collect passport stamps for every flag you know.</p>
+  <span class="coming">Coming soon to iPhone</span>
+
+  <div class="features">
+    <section class="feature">
+      <span class="icon" aria-hidden="true">🌍</span>
+      <h3>A planet in your hand</h3>
+      <p>A photorealistic Earth with real coastlines, ocean floors, and country borders, wrapped in a starry Milky Way sky. Drag to spin it, pinch to zoom right in.</p>
+    </section>
+    <section class="feature">
+      <span class="icon" aria-hidden="true">👆</span>
+      <h3>Tap a country</h3>
+      <p>Touch any nation and it lights up and flies to the front, with its flag and name in a liquid-glass card. Ripples spread from your fingertip, with a soft rumble you can feel.</p>
+    </section>
+    <section class="feature">
+      <span class="icon" aria-hidden="true">📍</span>
+      <h3>Learn Flags</h3>
+      <p>Which country is this? Pick from four answers, then watch the country glow through a clear window cut into the glass while you spin and zoom it.</p>
+    </section>
+    <section class="feature">
+      <span class="icon" aria-hidden="true">🛂</span>
+      <h3>Passport stamps</h3>
+      <p>Every flag you get right earns a stamp in your passport, grouped by continent. Miss that flag later and the stamp disappears — so the ones you keep, you really know.</p>
+    </section>
+    <section class="feature">
+      <span class="icon" aria-hidden="true">✨</span>
+      <h3>Liquid glass</h3>
+      <p>Menus and cards float over the globe as frosted liquid glass, so the planet is always shining through. The chrome hides away until you tap your first country.</p>
+    </section>
+    <section class="feature">
+      <span class="icon" aria-hidden="true">🔒</span>
+      <h3>Private by design</h3>
+      <p>No account and no tracking. Your passport and settings stay on your device. A thin ad bar at the bottom keeps it free, and one small purchase removes it forever.</p>
+    </section>
+  </div>
+
+  <p class="note"><b>Coming soon to iPhone.</b> Earth Fidget is being finished now and will be on the App Store soon. This page will get the download link the moment it is live.</p>
+
+  <footer>
+    <a href="privacy/">Privacy Policy for Earth Fidget</a>
+    <a href="../portable-suite.html">Portable Suite</a>
+    <a href="../">Andy's homepage</a>
+  </footer>
+</main>
+</body>
+</html>
