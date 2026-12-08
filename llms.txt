@@ -30,6 +30,15 @@
 - [GitHub](https://github.com/adiazjmj-cpu): Andy's code, including
   Portable Notes, a local-first notes app (no account, no cloud,
   no ads).
+- [Portable Suite](https://adiazjmj-cpu.github.io/portable-suite.html):
+  Download Portable Notes and the Portable Suite. Portable Notes is
+  also in open beta on TestFlight for iPhone and iPad:
+  https://testflight.apple.com/join/BGsnAf4F
+- [Earth Fidget](https://adiazjmj-cpu.github.io/earth-fidget/):
+  Andy's globe fidget app for iPhone — spin the Earth, tap
+  countries, learn flags, collect passport stamps. Coming soon to
+  the App Store. Privacy policy:
+  https://adiazjmj-cpu.github.io/earth-fidget/privacy/
 
 ## Contact
 
