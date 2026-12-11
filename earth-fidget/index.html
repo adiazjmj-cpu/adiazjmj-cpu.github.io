@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earth Fidget — Spin the Earth, Learn the Flags</title>
-<meta name="description" content="Earth Fidget is a globe fidget for iPhone: spin the Earth under a Milky Way sky, tap countries, learn their flags, and collect passport stamps. Coming soon to iPhone.">
+<meta name="description" content="Earth Fidget is a globe fidget for iPhone: spin the Earth under a Milky Way sky, tap countries, learn their flags, and collect passport stamps. Now on the App Store for iPhone.">
 <style>
   :root{
     --ink:#1c1c1e; --ink-2:#4a4a52; --muted:#8a8a93;
@@ -29,7 +29,8 @@
   .kicker{font-family:monospace;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:block;margin:28px 0 12px}
   h1{font-size:2.6rem}
   .lede{color:var(--ink-2);font-size:1.12rem;max-width:640px;margin-top:14px}
-  .coming{display:inline-block;margin-top:20px;background:var(--teal-ghost);border:1px solid var(--teal-soft);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--teal);font-weight:700}
+  .download{display:inline-block;margin-top:20px;background:var(--teal-ghost);border:1px solid var(--teal-soft);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--teal);font-weight:700;text-decoration:none}
+  .download:hover{background:var(--teal-soft)}
   .features{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
   .feature{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:#fff}
   .feature .icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;color:#fff;background:linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)}
@@ -37,6 +38,9 @@
   .feature p{color:var(--ink-2);margin-top:8px}
   .note{margin-top:32px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.95rem}
   .note b{color:var(--ink-2)}
+  .open-source{margin-top:32px;border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--surface)}
+  .open-source h2{font-size:1.35rem}
+  .open-source p{color:var(--ink-2);margin-top:8px}
   footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 20px}
   @media (max-width:600px){ h1{font-size:2rem} }
 </style>
@@ -53,7 +57,7 @@
   <span class="kicker">Earth Fidget</span>
   <h1>Spin the Earth.<br>Learn the flags.</h1>
   <p class="lede">A globe you can fidget with. Spin the planet under a Milky Way sky, tap any country to see its name and flag, then test yourself in the flag quiz and collect passport stamps for every flag you know.</p>
-  <span class="coming">Coming soon to iPhone</span>
+  <a class="download" href="https://apps.apple.com/us/app/earth-fidget/id6844680859">Download on the App Store</a>
 
   <div class="features">
     <section class="feature">
@@ -88,7 +92,12 @@
     </section>
   </div>
 
-  <p class="note"><b>Coming soon to iPhone.</b> Earth Fidget is being finished now and will be on the App Store soon. This page will get the download link the moment it is live.</p>
+  <p class="note"><b>Now on the App Store.</b> <a href="https://apps.apple.com/us/app/earth-fidget/id6844680859">Download Earth Fidget for iPhone</a> and start spinning.</p>
+
+  <section class="open-source">
+    <h2>Open source — remix it</h2>
+    <p>Earth Fidget is open source under the Apache License 2.0. <a href="https://github.com/adiazjmj-cpu/earth-fidget">View the source on GitHub</a> — remix it, learn from it, or build your own version, with credit as the license requires.</p>
+  </section>
 
   <footer>
     <a href="privacy/">Privacy Policy for Earth Fidget</a>
