@@ -52,14 +52,12 @@
   #lamp .base{width:44px;height:8px;border-radius:4px;background:#8a7a5f;margin:0 auto}
   body.dusk #lamp .shade{background:#ffd98a;filter:drop-shadow(0 0 22px rgba(255,205,110,.9))}
   /* earth: pure CSS globe, drag me (can-move) */
-  #earth{width:96px;height:96px;border-radius:50%;cursor:grab;position:relative;margin:0 auto;
-    background:
-      radial-gradient(circle at 32% 30%, #8fd0a8 0 16%, transparent 17%),
-      radial-gradient(circle at 62% 55%, #6fbf8f 0 20%, transparent 21%),
-      radial-gradient(circle at 45% 78%, #a8d8a0 0 12%, transparent 13%),
-      radial-gradient(circle at 35% 32%, #bfe3f2, #4a90c2 55%, #2c5f8a);
-    box-shadow:inset -14px -10px 24px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.2);
+  #earth{width:150px;height:150px;border-radius:50%;cursor:grab;position:relative;margin:0 auto;overflow:hidden;
+    background:#2c5f8a url("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg") repeat-x center/300px 150px;
+    box-shadow:inset -22px -14px 34px rgba(0,0,0,.55), inset 10px 8px 22px rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.25);
     touch-action:none}
+  #earth::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,transparent 42%,rgba(0,0,0,.38) 82%,rgba(0,0,0,.62));pointer-events:none}
   #earth:active{cursor:grabbing}
   /* scribble pad */
   .padwrap{text-align:center}
@@ -102,6 +100,7 @@
 </style>
 </head>
 <body>
+<div id="margin-scribbles" hidden></div>
 <div class="gutter left" id="gutterL" aria-hidden="true"></div>
 <div class="gutter right" id="gutterR" aria-hidden="true"></div>
 
@@ -130,15 +129,15 @@
 
     <div class="row">
       <figure class="toy">
-        <button id="lamp" can-toggle aria-label="Toggle the lamp for everyone">
+        <button id="lamp" type="button" aria-label="Toggle the lamp for everyone">
           <div class="shade"></div><div class="stem"></div><div class="base"></div>
         </button>
         <figcaption>Turn the lamp on or off — for everyone.</figcaption>
       </figure>
 
       <figure class="toy">
-        <div id="earth" can-move role="img" aria-label="A little Earth you can drag"></div>
-        <figcaption>Drag the Earth. It stays where you leave it.</figcaption>
+        <div id="earth" role="img" aria-label="Spinning Earth — drag to spin"></div>
+        <figcaption>Drag to spin the Earth — NASA Blue Marble texture, momentum and all. Rotation is shared.</figcaption>
       </figure>
 
       <div class="padwrap">
@@ -225,6 +224,7 @@ const strip = document.getElementById("scribbleStrip");
 
 function renderScribbles({ data }) {
   const list = data.scribbles || [];
+  if (list.length) localScribbles = list;
   for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
     gutter.replaceChildren(...list
       .map((s, i) => ({ s, i })).filter(({ s }) => s.side === side)
@@ -267,15 +267,21 @@ pinBtn.onclick = () => {
   if (window.innerWidth <= 1060) { pin("L", 0.5, 0.5); return; }
   setPinning(!pinning);
 };
+let localScribbles = [];
 function pin(side, x, y) {
   const src = pad.toDataURL("image/png");
-  scribbles.setData(data => {
+  const rec = { id: crypto.randomUUID(), src, side,
+    x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
+    tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 };
+  localScribbles = [...localScribbles, rec].slice(-MAX_SCRIBBLES);
+  renderScribbles({ data: { scribbles: localScribbles } }); /* optimistic: pin shows instantly */
+  try { scribbles.setData(data => {
     data.scribbles.push({ id: crypto.randomUUID(), src, side,
       x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
       tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 });
     if (data.scribbles.length > MAX_SCRIBBLES)
       data.scribbles.splice(0, data.scribbles.length - MAX_SCRIBBLES);
-  });
+  }); } catch(e) { console.warn("scribble sync", e); }
   pen.clearRect(0, 0, 64, 64); drew = false; setPinning(false);
 }
 for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
@@ -292,10 +298,47 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") setPinning(f
 /* can-toggle flips shared state; we mirror it onto <body> so the
    whole room changes mood. Observe the attribute playhtml sets. */
 const lamp = document.getElementById("lamp");
-new MutationObserver(() => {
-  /* can-toggle adds/removes the `toggled` class (docs-verified) */
-  document.body.classList.toggle("dusk", lamp.classList.contains("toggled"));
-}).observe(lamp, { attributes: true, attributeFilter: ["class"] });
+let dusk = false;
+function applyDusk(v){ dusk = !!v; document.body.classList.toggle("dusk", dusk);
+  lamp.setAttribute("aria-pressed", dusk ? "true" : "false"); }
+const lampShared = playhtml.register("lamp", {
+  defaultData: { dusk: false },
+  update: ({data}) => applyDusk(data.dusk),
+  updateElement: ({data}) => applyDusk(data.dusk),
+});
+lamp.addEventListener("click", () => {
+  applyDusk(!dusk); /* optimistic: works even before/without sync */
+  try { lampShared.setData(data => { data.dusk = dusk; }); }
+  catch(e){ console.warn("lamp sync", e); }
+});
+/* ---------- Earth: drag-spin, momentum, shared rotation ---------- */
+const earth = document.getElementById("earth");
+let rot = 0, vel = 12, draggingE = false, lastX = 0, lastT = 0, lastSync = 0;
+const earthShared = playhtml.register("earth", {
+  defaultData: { rot: 0 },
+  update: ({data}) => { if (!draggingE && Math.abs(vel) < 30) rot = data.rot || 0; },
+  updateElement: ({data}) => { if (!draggingE && Math.abs(vel) < 30) rot = data.rot || 0; },
+});
+function syncEarth(){ const now = performance.now();
+  if (now - lastSync < 400) return; lastSync = now;
+  try { earthShared.setData(d => { d.rot = Math.round(rot); }); } catch(e){} }
+earth.addEventListener("pointerdown", e => { draggingE = true; lastX = e.clientX;
+  lastT = performance.now(); earth.setPointerCapture(e.pointerId); });
+earth.addEventListener("pointermove", e => { if (!draggingE) return;
+  const now = performance.now(), dx = e.clientX - lastX;
+  rot += dx * 1.6; vel = dx * 1.6 / Math.max(1, now - lastT) * 1000;
+  lastX = e.clientX; lastT = now;
+  if (navigator.vibrate && Math.abs(dx) > 14) navigator.vibrate(4); });
+earth.addEventListener("pointerup", () => { draggingE = false; syncEarth(); });
+let prevFrame = performance.now(), tickAcc = 0;
+(function spin(now){ const dt = Math.min(.05, (now - prevFrame) / 1000); prevFrame = now;
+  if (!draggingE) { rot += vel * dt; vel *= Math.pow(.35, dt); /* friction */
+    if (Math.abs(vel) < 6) vel = 6; /* gentle idle rotation, never dead */
+    tickAcc += Math.abs(vel) * dt;
+    if (tickAcc > 45) { tickAcc = 0;
+      if (navigator.vibrate && Math.abs(vel) > 120) navigator.vibrate(3); } }
+  earth.style.backgroundPosition = (-rot) + "px center";
+  requestAnimationFrame(spin); })(prevFrame);
 
 /* ---------- guestbook ---------- */
 const MAX_GUEST = 20;
@@ -331,7 +374,7 @@ function showPresence(n) {
   presenceEl.textContent = n <= 1 ? "you're the first one here — leave a trace"
                                    : n + " here now, including you";
 }
-await playhtml.init();
+await Promise.race([playhtml.init(), new Promise(r=>setTimeout(r,6000))]);
 try {
   if (playhtml.people?.onChange) {
     playhtml.people.onChange(everyone => showPresence(everyone.length));
