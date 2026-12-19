@@ -237,7 +237,11 @@
       .pick-row .p-desc{color:var(--muted);font-size:.82rem;line-height:1.4}
       .pick-row .p-state{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;color:var(--teal)}
 
-      footer{border-top:1px solid var(--line);padding:18px 0 20px;background:#eef3f0;margin-top:24px}
+      footer{border-top:0;padding:18px 0 20px;background:transparent;margin-top:24px}
+      footer .brand,footer p,footer a{text-shadow:0 1px 10px rgba(255,255,255,.85),0 0 2px rgba(255,255,255,.9)}
+      body.dusk footer .brand,body.dusk footer p{color:#f3eaff;text-shadow:0 1px 12px rgba(35,10,70,.65),0 0 3px rgba(35,10,70,.8)}
+      body.dusk footer p a,body.dusk .foot-links a{color:#ffe9b8}
+      body.dusk .foot-links a:hover{background:rgba(255,255,255,.16);color:#fff}
       .foot-inner{display:flex;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;align-items:center}
       .foot-inner>div{flex:1 1 34rem;min-width:min(100%,20rem)}
       .foot-inner .brand{margin-bottom:6px !important}
@@ -849,6 +853,70 @@ body.pin-mode{cursor:default}}
             </div>
           </section>
 
+          <!-- tabs + tools -->
+          <div class="dash-bar">
+            <div class="tabs" role="tablist" aria-label="Dashboard tabs">
+              <button type="button" class="on" data-tab="home" role="tab">Home</button>
+              <button type="button" data-tab="bookmarks" role="tab">Bookmarks</button>
+              <button type="button" data-tab="notes" role="tab">Notes</button>
+              <button type="button" data-tab="updates" role="tab">Updates</button>
+            </div>
+            <div class="dash-tools">
+              <span class="saved-note" id="savedNote">Saved in this browser</span>
+              <button type="button" class="btn btn-primary btn-sm" id="openPicker">+ Add widget</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Reset page</button>
+            </div>
+          </div>
+
+          <!-- HOME TAB: the widget grid -->
+          <section class="tab-panel" id="panel-home">
+            <div class="dash-grid" id="dashGrid"></div>
+          </section>
+
+          <!-- BOOKMARKS TAB -->
+          <section class="tab-panel" id="panel-bookmarks" hidden>
+            <div class="panel-card">
+              <h3>Your bookmarks</h3>
+              <p class="pc-sub">The same links as your Quick Links widget — edit them in either place. Add any site you like; they're saved in this browser.</p>
+              <div class="bm-grid" id="bmGrid"></div>
+              <form class="add-form" id="bmForm">
+                <input type="text" id="bmLabel" placeholder="Name — e.g. My bank" aria-label="Bookmark name" />
+                <input type="url" id="bmUrl" placeholder="https://…" aria-label="Bookmark address" />
+                <button type="submit" class="chip-btn">Add bookmark</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- NOTES TAB -->
+          <section class="tab-panel" id="panel-notes" hidden>
+            <div class="panel-card">
+              <h3>Notes</h3>
+              <p class="pc-sub">A scratchpad that's here when you come back. The same notes appear in the Notes widget, if you add it to your Home tab.</p>
+              <textarea class="notes-area notes-big" id="notesBig" placeholder="Jot anything down…" aria-label="Your notes"></textarea>
+            </div>
+          </section>
+
+          <!-- UPDATES TAB -->
+          <section class="tab-panel" id="panel-updates" hidden>
+            <div class="upd-grid">
+              <a class="upd-card" href="https://polishjewels.blogspot.com" target="_blank" rel="noopener">
+                <h3>(Clinical) Pearl Necklace</h3>
+                <p>Andy's blog of infodense clinical pearls — each post one dense, source-linked lesson. Newest pearls are on the blog itself.</p>
+                <span class="go">Read the latest pearls ↗</span>
+              </a>
+              <a class="upd-card" href="https://dermatologynotesjpg.blogspot.com" target="_blank" rel="noopener">
+                <h3>Dermatology Notes</h3>
+                <p>Classic dermatologic photo examples with structured considerations, letter by letter, A to Z — updated as new letters land.</p>
+                <span class="go">See the latest letters ↗</span>
+              </a>
+              <a class="upd-card" href="support.html">
+                <h3>MedQA Explained — Anki deck</h3>
+                <p>The MedQA benchmark as a study deck. Found a bug or a card error? Its support page is the one place to report it.</p>
+                <span class="go">Go to MedQA Anki Support →</span>
+              </a>
+            </div>
+          </section>
+
           <!-- ================= WORLD DASHBOARD — EARTH'S PULSE ================= -->
           <section class="wd-section" id="worldDash" aria-label="World dashboard — Earth's pulse">
             <div class="wd-head">
@@ -1040,70 +1108,6 @@ body.pin-mode{cursor:default}}
                 <span class="t-ic">🗳️</span><span class="t-name">Ballotpedia</span>
                 <span class="t-desc">Elections, ballots, and the people on them — plain and clear.</span>
                 <span class="t-out">opens in a new tab ↗</span>
-              </a>
-            </div>
-          </section>
-
-          <!-- tabs + tools -->
-          <div class="dash-bar">
-            <div class="tabs" role="tablist" aria-label="Dashboard tabs">
-              <button type="button" class="on" data-tab="home" role="tab">Home</button>
-              <button type="button" data-tab="bookmarks" role="tab">Bookmarks</button>
-              <button type="button" data-tab="notes" role="tab">Notes</button>
-              <button type="button" data-tab="updates" role="tab">Updates</button>
-            </div>
-            <div class="dash-tools">
-              <span class="saved-note" id="savedNote">Saved in this browser</span>
-              <button type="button" class="btn btn-primary btn-sm" id="openPicker">+ Add widget</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Reset page</button>
-            </div>
-          </div>
-
-          <!-- HOME TAB: the widget grid -->
-          <section class="tab-panel" id="panel-home">
-            <div class="dash-grid" id="dashGrid"></div>
-          </section>
-
-          <!-- BOOKMARKS TAB -->
-          <section class="tab-panel" id="panel-bookmarks" hidden>
-            <div class="panel-card">
-              <h3>Your bookmarks</h3>
-              <p class="pc-sub">The same links as your Quick Links widget — edit them in either place. Add any site you like; they're saved in this browser.</p>
-              <div class="bm-grid" id="bmGrid"></div>
-              <form class="add-form" id="bmForm">
-                <input type="text" id="bmLabel" placeholder="Name — e.g. My bank" aria-label="Bookmark name" />
-                <input type="url" id="bmUrl" placeholder="https://…" aria-label="Bookmark address" />
-                <button type="submit" class="chip-btn">Add bookmark</button>
-              </form>
-            </div>
-          </section>
-
-          <!-- NOTES TAB -->
-          <section class="tab-panel" id="panel-notes" hidden>
-            <div class="panel-card">
-              <h3>Notes</h3>
-              <p class="pc-sub">A scratchpad that's here when you come back. The same notes appear in the Notes widget, if you add it to your Home tab.</p>
-              <textarea class="notes-area notes-big" id="notesBig" placeholder="Jot anything down…" aria-label="Your notes"></textarea>
-            </div>
-          </section>
-
-          <!-- UPDATES TAB -->
-          <section class="tab-panel" id="panel-updates" hidden>
-            <div class="upd-grid">
-              <a class="upd-card" href="https://polishjewels.blogspot.com" target="_blank" rel="noopener">
-                <h3>(Clinical) Pearl Necklace</h3>
-                <p>Andy's blog of infodense clinical pearls — each post one dense, source-linked lesson. Newest pearls are on the blog itself.</p>
-                <span class="go">Read the latest pearls ↗</span>
-              </a>
-              <a class="upd-card" href="https://dermatologynotesjpg.blogspot.com" target="_blank" rel="noopener">
-                <h3>Dermatology Notes</h3>
-                <p>Classic dermatologic photo examples with structured considerations, letter by letter, A to Z — updated as new letters land.</p>
-                <span class="go">See the latest letters ↗</span>
-              </a>
-              <a class="upd-card" href="support.html">
-                <h3>MedQA Explained — Anki deck</h3>
-                <p>The MedQA benchmark as a study deck. Found a bug or a card error? Its support page is the one place to report it.</p>
-                <span class="go">Go to MedQA Anki Support →</span>
               </a>
             </div>
           </section>
