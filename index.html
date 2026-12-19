@@ -854,6 +854,45 @@ body.pin-mode{cursor:default}}
             </div>
           </section>
 
+          <!-- alive layer: shared room (playhtml), local-first -->
+          <section class="alive" aria-label="The room is alive">
+            <h3>The room is alive</h3>
+            <p class="hint">Everything in this dashed border is shared with everyone who visits —
+              powered by <a href="https://playhtml.fun" target="_blank" rel="noopener">playhtml</a>.
+              Leave a trace; find someone else's. Your own dashboard arrangement stays yours, on your device.</p>
+            <p class="presence"><span class="dot"></span><span id="presence">connecting to the room…</span> <span id="syncStatus" style="opacity:.65"></span></p>
+            <div class="row">
+              <figure class="toy">
+                <button id="lamp" type="button" aria-label="Toggle the lamp for everyone" aria-pressed="false">
+                  <div class="shade"></div><div class="stem"></div><div class="base"></div>
+                </button>
+                <figcaption>Turn the lamp on or off — for everyone. Dusk turns the sky behind the stars purple.</figcaption>
+              </figure>
+              <figure class="toy">
+                <div id="earth" role="img" aria-label="Spinning Earth — drag to spin"></div>
+                <figcaption>Drag to spin the Earth — NASA Blue Marble texture, momentum and all. Rotation is shared.</figcaption>
+              </figure>
+              <div class="padwrap">
+                <canvas id="pad" width="64" height="64" aria-label="Scribble pad"></canvas>
+                <div class="inks" id="inks" role="group" aria-label="Ink colour"></div>
+                <div class="padbtns">
+                  <button class="act" id="padClear" type="button">Clear</button>
+                  <button class="act" id="padPin" type="button" aria-pressed="false">Pin it in the margin</button>
+                </div>
+                <div id="scribbleStrip" aria-label="Margin scribbles"></div>
+              </div>
+            </div>
+            <div id="pinBanner">Now click in either margin to pin your scribble there. On a narrow screen it joins the strip instead. Esc cancels. Tip: tap any pinned scribble to move or remove it.</div>
+            <div id="guestbook">
+              <h3>Guestbook</h3>
+              <ul id="guestList"></ul>
+              <form id="guestForm">
+                <input id="guestInput" maxlength="120" placeholder="Leave a line for the next visitor…" aria-label="Guestbook message" autocomplete="off">
+                <button class="act" type="submit">Sign</button>
+              </form>
+            </div>
+            <p class="hint" style="margin-top:1rem">Shared traces are public and self-cleaning: the newest 24 scribbles and 20 guestbook lines are kept, older ones gently fade away. Glimmer tidies.</p>
+          </section>
           <!-- tabs + tools -->
           <div class="dash-bar">
             <div class="tabs" role="tablist" aria-label="Dashboard tabs">
@@ -1113,45 +1152,6 @@ body.pin-mode{cursor:default}}
             </div>
           </section>
 
-          <!-- alive layer: shared room (playhtml), local-first -->
-          <section class="alive" aria-label="The room is alive">
-            <h3>The room is alive</h3>
-            <p class="hint">Everything in this dashed border is shared with everyone who visits —
-              powered by <a href="https://playhtml.fun" target="_blank" rel="noopener">playhtml</a>.
-              Leave a trace; find someone else's. Your own dashboard arrangement stays yours, on your device.</p>
-            <p class="presence"><span class="dot"></span><span id="presence">connecting to the room…</span> <span id="syncStatus" style="opacity:.65"></span></p>
-            <div class="row">
-              <figure class="toy">
-                <button id="lamp" type="button" aria-label="Toggle the lamp for everyone" aria-pressed="false">
-                  <div class="shade"></div><div class="stem"></div><div class="base"></div>
-                </button>
-                <figcaption>Turn the lamp on or off — for everyone. Dusk turns the sky behind the stars purple.</figcaption>
-              </figure>
-              <figure class="toy">
-                <div id="earth" role="img" aria-label="Spinning Earth — drag to spin"></div>
-                <figcaption>Drag to spin the Earth — NASA Blue Marble texture, momentum and all. Rotation is shared.</figcaption>
-              </figure>
-              <div class="padwrap">
-                <canvas id="pad" width="64" height="64" aria-label="Scribble pad"></canvas>
-                <div class="inks" id="inks" role="group" aria-label="Ink colour"></div>
-                <div class="padbtns">
-                  <button class="act" id="padClear" type="button">Clear</button>
-                  <button class="act" id="padPin" type="button" aria-pressed="false">Pin it in the margin</button>
-                </div>
-                <div id="scribbleStrip" aria-label="Margin scribbles"></div>
-              </div>
-            </div>
-            <div id="pinBanner">Now click in either margin to pin your scribble there. On a narrow screen it joins the strip instead. Esc cancels. Tip: tap any pinned scribble to move or remove it.</div>
-            <div id="guestbook">
-              <h3>Guestbook</h3>
-              <ul id="guestList"></ul>
-              <form id="guestForm">
-                <input id="guestInput" maxlength="120" placeholder="Leave a line for the next visitor…" aria-label="Guestbook message" autocomplete="off">
-                <button class="act" type="submit">Sign</button>
-              </form>
-            </div>
-            <p class="hint" style="margin-top:1rem">Shared traces are public and self-cleaning: the newest 24 scribbles and 20 guestbook lines are kept, older ones gently fade away. Glimmer tidies.</p>
-          </section>
           <!-- Andy's corner: kept small on purpose -->
           <section class="andy-strip" aria-label="Andy's sites">
             <div class="a-txt">
@@ -1245,7 +1245,7 @@ body.pin-mode{cursor:default}}
           var s={ v:2, name:"", seq:0, instances:[], hidden:[], notes:"",
             links:DEFAULT_LINKS.slice(), podcasts:DEFAULT_PODS.slice(), unit:"F" };
           state=s;
-          ["weather","clock","photo","podcast","links"].forEach(function(t){ s.instances.push(mkInst(t, t==="photo"? {idx:0,custom:""} : (t==="podcast"? {url:"https://www.npr.org/rss/podcast.php?id=381444908", title:"NPR Fresh Air"} : {}))); });
+          ["clock","photo","podcast","links","weather"].forEach(function(t){ s.instances.push(mkInst(t, t==="photo"? {idx:0,custom:""} : (t==="podcast"? {url:"https://www.npr.org/rss/podcast.php?id=381444908", title:"NPR Fresh Air"} : {}))); });
           return s;
         }
         var state={seq:0};
@@ -1272,6 +1272,11 @@ body.pin-mode{cursor:default}}
             if(!state.instances.length) state=defaults();
           }
         })();
+        if(!state.wxLast){ /* Andy: weather below the other widgets (one-time) */
+          var wx=state.instances.filter(function(x){ return x.type==="weather"; });
+          if(wx.length){ state.instances=state.instances.filter(function(x){ return x.type!=="weather"; }).concat(wx); }
+          state.wxLast=1;
+        }
         function save(){ saveRaw(state); }
         function instById(iid){ for(var i=0;i<state.instances.length;i++) if(state.instances[i].iid===iid) return state.instances[i]; return null; }
         function isVisibleI(inst){ return state.hidden.indexOf(inst.iid)<0; }
