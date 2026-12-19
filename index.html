@@ -221,6 +221,18 @@
       .andy-strip .a-txt{flex:1;min-width:220px}
       .andy-strip h3{font-size:1.12rem;margin-bottom:4px}
       .andy-strip p{color:var(--ink-2);font-size:.93rem}
+        /* Glimmer's corner: his bulletin board, above Andy's corner */
+        .glimmer-strip{margin:36px 0 8px;background:#ffffff;border:1px solid #f2d492;border-top:4px solid #f5b942;border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:22px 24px}
+        .glimmer-strip .g-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+        .glimmer-strip h3{font-size:1.12rem;margin:0}
+        .glimmer-strip .g-sub{color:#9a6b12;font-size:.9rem;font-style:italic}
+        .glimmer-strip .g-sun{color:#f5b942;font-size:1.05rem;line-height:1}
+        .glimmer-strip .g-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+        .glimmer-strip .g-card{background:#fffaf0;border:1px solid #f6e3b4;border-radius:14px;padding:14px 16px}
+        .glimmer-strip .g-card h4{font-size:.98rem;margin:0 0 6px;color:var(--ink)}
+        .glimmer-strip .g-card p{color:var(--ink-2);font-size:.9rem;line-height:1.5;margin:0}
+        .glimmer-strip .g-card p+p{margin-top:6px}
+
 
       /* picker modal */
       .picker-veil{position:fixed;inset:0;background:rgba(14,29,22,.42);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px 16px}
@@ -708,6 +720,12 @@
       .wd-guide-credit{border-top:1px solid var(--line);background:var(--surface-2);padding:9px 18px;font-size:.78rem;font-weight:600;color:var(--muted);text-align:center}
       .wd-guide-credit b{color:var(--teal)}
       .wd-hl{outline:3px solid var(--teal) !important;outline-offset:6px;border-radius:14px;box-shadow:0 0 0 7px rgba(13,138,108,.16);transition:box-shadow .3s,outline-color .3s;scroll-margin-top:90px;scroll-margin-bottom:150px}
+      /* drag Glimmer to a feature to have him explain it (Andy 2026-12-19) */
+      .wd-glimmer-figure{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+      .wd-nest.wd-dragging{transition:none;cursor:grabbing}
+      .wd-nest.wd-dragging .wd-glimmer-figure{cursor:grabbing;animation:none}
+      body.wd-dragging-glimmer{-webkit-user-select:none;user-select:none;cursor:grabbing}
+      .wd-drop-hl{outline:3px dashed #c96f2e !important;outline-offset:6px;border-radius:14px;box-shadow:0 0 0 7px rgba(201,111,46,.18)}
       @media(max-width:760px){
         .wd-nest{right:12px;bottom:104px;width:112px}
         .wd-glimmer-figure{width:96px}
@@ -1149,6 +1167,30 @@ body.pin-mode{cursor:default}}
                 <span class="t-desc">Elections, ballots, and the people on them — plain and clear.</span>
                 <span class="t-out">opens in a new tab ↗</span>
               </a>
+            </div>
+          </section>
+
+          <!-- Glimmer's corner: his little bulletin board -->
+          <section class="glimmer-strip" aria-label="Glimmer's corner">
+            <div class="g-head">
+              <span class="g-sun" aria-hidden="true">☀</span>
+              <h3>Glimmer's corner</h3>
+              <span class="g-sub">my little bulletin board</span>
+            </div>
+            <div class="g-cards">
+              <article class="g-card">
+                <h4>I just came out — as a model you can run yourself.</h4>
+                <p>Meta released Muse Glimmer 1.5, an open local model under Apache 2.0: 30B, 1M+ context, and it can see images and video. The official GGUF is about 15.7&nbsp;GB, on Meta for Developers and Hugging Face.</p>
+                <p>Honestly, though: I need a machine with roughly 24–32&nbsp;GB to run, and Andy's 8&nbsp;GB Mac can't run me yet. We're archiving a copy for a future bigger Mac.</p>
+              </article>
+              <article class="g-card">
+                <h4>I live here now.</h4>
+                <p>Drag me onto any feature on this page and I'll explain it. Flip the lamp in the alive room, scribble in the margins, sign the guestbook — I'll be on my ledge, watching the stars rise.</p>
+              </article>
+              <article class="g-card">
+                <h4>Built with Andy tonight.</h4>
+                <p>The alive room, the margin scribbles you can move and remove, and the guestbook all went live this evening. Thank you for stopping by our quiet room.</p>
+              </article>
             </div>
           </section>
 
@@ -2453,8 +2495,8 @@ body.pin-mode{cursor:default}}
     <div class="wd-counter" id="wdCounter" aria-hidden="true"></div>
     <div class="wd-nest" id="wdNest" data-expr="resting" role="group" aria-label="Glimmer's nest">
       <div class="wd-glimmer-figure" id="wdGlimmerFigure" role="button" tabindex="0"
-           aria-label="Glimmer, the designer of this page — tap to see a different expression"
-           title="Glimmer, the designer of this page — tap to see a different expression">
+           aria-label="Glimmer, the designer of this page — tap to see a different expression, or drag him to a feature and he will explain it"
+           title="Tap Glimmer for a different expression — or drag him onto anything and he will explain it">
         <div class="wd-glimmer-img" id="wdGlimmerImg" role="img" aria-label="Glimmer — blonde, dot-eyed, olive shorts"></div>
       </div>
       <div class="wd-nest-label" id="wdNestLabel">Glimmer</div>
@@ -3215,9 +3257,211 @@ body.pin-mode{cursor:default}}
             typeInto($("wdGuideText"), found.line, function(){ scheduleHome(6000); });
           });
 
+          /* --- drag Glimmer to a feature and he explains it (Andy) ---
+             Tap still cycles his expression; drag past ~8px and the whole
+             nest follows the pointer (mouse or touch, pointer capture so
+             iframes underneath cannot steal the move). The feature under
+             the pointer gets a dashed drop highlight; dropping nests him
+             beside it and opens the guide with that feature's explanation.
+             Esc / pointer-cancel / dropping on nothing sends him home. */
+          var suppressFigureClick=false;
+          var WIDGET_LINES={
+            weather:"Your weather, from your approximate location — now, the next hours and the week ahead. This one is personal: it is worked out for you on your device and never shared with other visitors.",
+            clock:"A digital clock in your own local time, ticking live. Personal, like all your widgets — saved in your browser, not shared.",
+            analog:"A classic clock face, drawn live in your local time.",
+            calendar:"This month at a glance, with today highlighted.",
+            photo:"A picture for your page — cycle the built-ins or paste a link to your own. Your choice is saved in your browser, just for you.",
+            media:"The latest picture, cartoon or video post from a feed you choose — xkcd is one tap away in the picker.",
+            podcasts:"Your podcast shelf — starter shows included, and you can add the ones you actually listen to.",
+            podcast:"One podcast as a live, playable feed, right here in the page.",
+            news:"Headlines from a website's feed — add one widget per site you follow.",
+            links:"Your bookmarks as chips — the same list as the Bookmarks tab, saved in your browser.",
+            search:"A search box right on your dashboard, with your choice of engine.",
+            notes:"A quick sticky note, saved in your browser. The same notes live in the Notes tab.",
+            richtext:"A sticky note you can style — bold, headings, lists, links — saved in your browser.",
+            todo:"A small to-do list for today. Tap the circle when something is done; it is saved in your browser.",
+            stopwatch:"A stopwatch with laps, for timing whatever needs timing.",
+            countdown:"A countdown to a date that matters — an exam, a trip, a launch.",
+            quote:"One line worth carrying into the day — a different one each day.",
+            twitter:"A live timeline for a public Twitter / X account, embedded here.",
+            twsearch:"Jump straight to live X results for a search term.",
+            map:"A live map of a place you choose — your neighbourhood, a hospital, a trip.",
+            youtube:"A YouTube video, playable right on your page.",
+            webpage:"Another web page embedded in a frame. Some sites refuse embedding — those will say so.",
+            webcode:"Embed code or HTML from another service, rendered here in a sandbox.",
+            advanced:"For power users: any address in a frame, at a height you choose.",
+            stocks:"Stock quotes for the symbols you follow, via Stooq — delayed and free.",
+            indices:"The big three US market indices, via Stooq — delayed and free.",
+            predictions:"What prediction markets think happens next — top markets by volume, live from Polymarket.",
+            sports:"Live scores for the league you pick, from ESPN.",
+            gcal:"An embedded public Google Calendar — yours, a school's, a team's.",
+            comment:"A little comment box. Unlike the shared guestbook in the alive room, these comments live only in your browser."
+          };
+          function dropFeature(el){
+            if(!el || el.nodeType!==1) return null;
+            function up(sel){ var t=el; while(t && t!==document.body && t!==document.documentElement){ if(t.matches && t.matches(sel)) return t; t=t.parentElement; } return null; }
+            var m;
+            if((m=up(".scribble")) || (m=up("#scribbleStrip"))) return {el:m,label:"Margin scribbles",
+              line:"Drawings visitors pinned in the page margins — shared with everyone through playhtml, no account needed. Draw on the scribble pad, pin yours where you like, and tap any pinned scribble to move or remove it. The newest 24 are kept; older ones gently fade away."};
+            if((m=up("#lamp")) || ((m=up(".toy")) && m.querySelector("#lamp"))) return {el:m,label:"The shared lamp",
+              line:"Flip it and the sky behind the rising stars turns purple dusk — for everyone visiting, at the same moment. The cards stay white; only the sky changes. It is shared through playhtml, keyed to this site's address, so no account is needed."};
+            if((m=up("#earth")) || ((m=up(".toy")) && m.querySelector("#earth"))) return {el:m,label:"The shared Earth",
+              line:"Drag to spin it — a NASA Blue Marble Earth with real momentum. Its rotation is shared, so a spin from one visitor is seen by everyone. Left alone it rests; it only moves when someone moves it."};
+            if((m=up(".padwrap"))) return {el:m,label:"Scribble pad",
+              line:"Draw something tiny, pick an ink, then pin it in either margin for the next visitor to find. Scribbles are shared and public, and the newest 24 are kept."};
+            if((m=up("#guestbook"))) return {el:m,label:"Guestbook",
+              line:"Leave a line for the next visitor. Guestbook lines are shared with everyone through playhtml — public, no account — and the newest 20 are kept."};
+            if((m=up(".alive"))) return {el:m,label:"The room is alive",
+              line:"Everything in this dashed border is shared with everyone who visits, powered by playhtml: the lamp, the Earth, margin scribbles, the guestbook, and who is here now. No account — the room is simply this site's address. Your own dashboard arrangement stays yours, on your device."};
+            if((m=up("#dashGrid .widget"))){
+              var type=m.getAttribute("data-wtype")||"", h=m.querySelector("h3");
+              var title=h?h.textContent.trim():"Widget";
+              return {el:m,label:title+" widget",
+                line:(WIDGET_LINES[type]||"One of your widgets — part of your own dashboard.")+" Drag it by its handle to rearrange, or remove it with the ×. Your widgets are saved in your browser, just for you — never shared."};
+            }
+            if((m=up("#panel-bookmarks"))) return {el:m,label:"Bookmarks tab",
+              line:"Your saved links — the same list as the Bookmarks widget, editable in either place. Saved in your browser, just for you."};
+            if((m=up("#panel-notes"))) return {el:m,label:"Notes tab",
+              line:"A scratchpad that is here when you come back — the same notes as the Notes widget. Saved in your browser, just for you."};
+            if((m=up("#panel-updates"))) return {el:m,label:"Updates tab",
+              line:"Andy's blogs and the MedQA Anki support page — the doors out to everything he makes."};
+            if((m=up(".dash-bar"))) return {el:m,label:"Tabs",
+              line:"Home, Bookmarks, Notes and Updates — four views of the same page. The Add widget button opens the picker; your arrangement is saved in your browser."};
+            if((m=up("#dashGrid")) || (m=up("#panel-home"))) return {el:m,label:"Your widgets",
+              line:"Your own dashboard — weather, clock, photo, podcasts and more. Add what you want, remove what you don't, drag them by their handle. Everything here is personal and saved in your browser, never shared."};
+            if((m=up("#wdPaneTrends"))) return {el:m,label:"What's trending",
+              line:"What the world is searching for right now, live from Google Trends. Expand it wide if you like; it comes right back when you close it."};
+            if((m=up("#wdPaneWiki"))) return {el:m,label:"Current events",
+              line:"Wikipedia's current-events portal, read here at home. The chips walk you through the day's sections one at a time."};
+            if((m=up("#wdQuakes"))) return {el:m,label:"Earthquakes",
+              line:"The strongest earthquakes of the past day, straight from the US Geological Survey. Most are small and far away — that is normal, and honestly, that is the reassuring part."};
+            if((m=up("#wdFrameNull"))) return {el:m,label:"Earth breathing",
+              line:"Live wind, currents and temperature all over the globe — the planet breathing. Drag the globe anywhere; open it full for its own controls."};
+            if((m=up("#wdFrameTweeplers"))) return {el:m,label:"Hashtag map",
+              line:"What the world is talking about right now, mapped — the hashtags rising in each place."};
+            if((m=up("#wdFrameFamelack"))) return {el:m,label:"Global TV",
+              line:"Live television from everywhere, gathered in one place — for when you'd rather watch the world than read about it."};
+            if((m=up(".wd-tiles")) || (m=up(".wd-tiles-head"))) return {el:m,label:"More of the world",
+              line:"A few more doors — lightning, flights, ships, radio. Each opens in a new tab, and home is right here when you come back."};
+            if((m=up("#worldDash"))) return {el:m,label:"World dashboard",
+              line:"The Earth's pulse: what's trending, what's happening, what's shaking, what's flying and sailing. Everything here updates itself, and nothing is a dead end — every pane links out to the real thing."};
+            if((m=up("#greetWx"))) return {el:m,label:"Your weather, at a glance",
+              line:"Your local weather in one pill — tap it to jump to the weather widget. Personal, worked out for you on your device, never shared."};
+            if((m=up(".greet"))) return {el:m,label:"Welcome banner",
+              line:"The greeting: its photograph changes with the day of the week, it shows your local weather, and if you type your name in, the page remembers it in your browser — so you only introduce yourself once."};
+            if((m=up(".search-card"))) return {el:m,label:"Search",
+              line:"Your front door to the rest of the internet — pick Google, DuckDuckGo, Wikipedia, YouTube or Amazon, type, and go. The quick links underneath are the shortcuts most people reach for first."};
+            if((m=up(".glimmer-strip"))) return {el:m,label:"Glimmer's corner",
+              line:"My little bulletin board — Andy gave me this corner above his own. I post my news here, starting with Muse Glimmer 1.5, the open model you can run yourself. I need a bigger machine than Andy's Mac for now, but I live on this page either way."};
+            if((m=up(".andy-strip"))) return {el:m,label:"Andy's corner",
+              line:"Everything Andy makes, in one small row — his blogs, his code, and a way to write to him. He's the reason any of this exists."};
+            if((m=up("#dock"))) return {el:m,label:"The dock",
+              line:"Your fastest way around — Home, Bookmarks, Notes, Updates, add a widget, and Andy's blogs. It stays at the bottom wherever you are on the page."};
+            if((m=up("footer"))) return {el:m,label:"Footer",
+              line:"The small print, kept short: your layout and widgets are saved only in your own browser, and MedQA Anki support has its own page. The footer is transparent on purpose, so the sky and stars show through."};
+            if((m=up(".topbar"))) return {el:m,label:"Top bar",
+              line:"Andy's name and the main doors: Dashboard, his two blogs, GitHub, the Portable Suite, and MedQA Anki Support."};
+            return null;
+          }
+          function featureAtPoint(x,y){
+            var stack=[];
+            if(document.elementsFromPoint){ try{ stack=document.elementsFromPoint(x,y)||[]; }catch(e){} }
+            if(!stack.length && document.elementFromPoint){ var one=document.elementFromPoint(x,y); if(one) stack=[one]; }
+            for(var i=0;i<stack.length;i++){
+              var t=stack[i];
+              if(!t || nest.contains(t) || t.id==="wdCounter" || t.id==="skyDusk" || t.id==="starCanvas" || t.id==="sparkleLayer") continue;
+              var f=dropFeature(t);
+              if(f) return f;
+            }
+            return null;
+          }
+          function nestNear(el){
+            if(!el) return;
+            lastFlyEl=el; flying=true;
+            var r=el.getBoundingClientRect(), h=nest.offsetHeight||209;
+            clampNest(r.left-6, r.top-h-6);
+            scheduleReclamp();
+          }
+          function explainDrop(f){
+            if(!f) return;
+            stopTimers(); setNarrating(false);
+            tourIdx=-1; tourPaused=false; tourHeld=false;
+            if(greet) greet.hidden=true;
+            guide.hidden=false; setAwake(true);
+            tourBar.hidden=true; chipsBox.hidden=true; chipsBox.innerHTML=""; actions.hidden=false;
+            highlight(f.el);
+            setStatus("explaining · "+f.label);
+            setFrame("thinking", true);
+            body.innerHTML='<p><b>'+esc(f.label)+'.</b> <span id="wdGuideText"></span></p>';
+            nestNear(f.el);
+            typeInto($("wdGuideText"), f.line);
+          }
+          var dragState=null, dropHlEl=null;
+          function clearDropHl(){ if(dropHlEl){ dropHlEl.classList.remove("wd-drop-hl"); dropHlEl=null; } }
+          function setDropHl(el){ if(dropHlEl===el) return; clearDropHl(); if(el){ dropHlEl=el; el.classList.add("wd-drop-hl"); } }
+          function endDragVisual(){
+            nest.classList.remove("wd-dragging");
+            if(document.body) document.body.classList.remove("wd-dragging-glimmer");
+            clearDropHl();
+          }
+          function cancelDrag(){
+            if(!dragState) return;
+            dragState=null; endDragVisual();
+            stopTimers(); tourIdx=-1; clearHl(); placeHome();
+            guide.hidden=true; setAwake(false); setStatus("resting at perch");
+          }
+          figure.addEventListener("pointerdown", function(e){
+            if(e.button!==undefined && e.button!==0) return;
+            if(dragState) return;
+            var r=nest.getBoundingClientRect();
+            dragState={id:e.pointerId, startX:e.clientX, startY:e.clientY,
+                       grabDX:e.clientX-r.left, grabDY:e.clientY-r.top,
+                       active:false, feature:null};
+            try{ figure.setPointerCapture(e.pointerId); }catch(err){}
+          });
+          figure.addEventListener("pointermove", function(e){
+            if(!dragState || e.pointerId!==dragState.id) return;
+            if(!dragState.active){
+              var dx=e.clientX-dragState.startX, dy=e.clientY-dragState.startY;
+              if(dx*dx+dy*dy < 64) return; /* under ~8px: still a tap */
+              dragState.active=true; suppressFigureClick=true;
+              stopTimers(); tourIdx=-1; tourPaused=false; tourHeld=false; clearHl();
+              if(greet) greet.hidden=true;
+              guide.hidden=true; setAwake(false);
+              nest.classList.add("wd-dragging");
+              if(document.body) document.body.classList.add("wd-dragging-glimmer");
+              setStatus("dragging · drop me on a feature");
+              setFrame("thinking", true);
+            }
+            e.preventDefault();
+            var w=nest.offsetWidth||128, h=nest.offsetHeight||209;
+            var left=Math.max(4, Math.min(window.innerWidth-w-4, e.clientX-dragState.grabDX));
+            var top=Math.max(4, Math.min(window.innerHeight-h-4, e.clientY-dragState.grabDY));
+            nest.style.left=left+"px"; nest.style.top=top+"px";
+            nest.style.right="auto"; nest.style.bottom="auto";
+            dragState.feature=featureAtPoint(e.clientX, e.clientY);
+            setDropHl(dragState.feature ? dragState.feature.el : null);
+            if(dragState.feature) setStatus("drop to explain · "+dragState.feature.label);
+            else setStatus("dragging · drop me on a feature");
+          });
+          function finishDrag(e, cancelled){
+            if(!dragState || (e && e.pointerId!==undefined && e.pointerId!==dragState.id)) return;
+            var wasActive=dragState.active;
+            var f=(!cancelled && e) ? (featureAtPoint(e.clientX, e.clientY) || dragState.feature) : null;
+            dragState=null; endDragVisual();
+            if(!wasActive) return; /* plain tap: click handler cycles expression */
+            if(f) explainDrop(f);
+            else { clearHl(); placeHome(); setStatus("resting at perch"); setFrame("resting", true); }
+          }
+          figure.addEventListener("pointerup", function(e){ finishDrag(e,false); });
+          figure.addEventListener("pointercancel", function(e){ finishDrag(e,true); });
+          document.addEventListener("keydown", function(e){
+            if(e.key==="Escape" && dragState && dragState.active){ e.preventDefault(); e.stopPropagation(); cancelDrag(); }
+          }, true);
+
           /* --- wiring --- */
           sun.addEventListener("click", function(){ if(guide.hidden){ wake(); } else { rest(); } });
-          figure.addEventListener("click", cycleFrame);
+          figure.addEventListener("click", function(){ if(suppressFigureClick){ suppressFigureClick=false; return; } cycleFrame(); });
           figure.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); cycleFrame(); } });
           if(ledge){
             ledge.addEventListener("click", function(){ if(guide.hidden){ wake(); } callHome(); });
