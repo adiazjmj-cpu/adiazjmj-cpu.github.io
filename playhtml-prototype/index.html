@@ -316,7 +316,7 @@ earth.addEventListener("pointerdown", e => { draggingE = true; lastX = e.clientX
   lastT = performance.now(); earth.setPointerCapture(e.pointerId); });
 earth.addEventListener("pointermove", e => { if (!draggingE) return;
   const now = performance.now(), dx = e.clientX - lastX;
-  rot += dx * 1.6; vel = dx * 1.6 / Math.max(1, now - lastT) * 1000;
+  rot -= dx * 1.6; vel = -dx * 1.6 / Math.max(1, now - lastT) * 1000;
   lastX = e.clientX; lastT = now;
   if (navigator.vibrate && Math.abs(dx) > 14) navigator.vibrate(4); });
 earth.addEventListener("pointerup", () => { draggingE = false; syncEarth(); });
