@@ -660,6 +660,7 @@
         box-shadow:0 4px 10px -3px rgba(0,0,0,.35);pointer-events:none;max-width:230px;overflow:hidden;text-overflow:ellipsis}
       /* greeting bubble: one small hello, then he waits */
       .wd-greet{position:absolute;right:0;bottom:calc(100% + 40px);width:min(280px,calc(100vw - 24px));
+        max-height:min(72dvh,calc(100dvh - 248px));overflow-y:auto;
         background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-pop);
         padding:13px 34px 13px 15px;font-size:.92rem;line-height:1.5;color:var(--ink-2);z-index:2}
       .wd-greet::after{content:"";position:absolute;right:26px;bottom:-7px;width:12px;height:12px;background:#fff;
@@ -669,7 +670,8 @@
       .wd-nest.wd-panel-below .wd-greet::after{bottom:auto;top:-7px;transform:rotate(225deg)}
       /* guide panel: travels with the nest */
       .wd-guide{position:absolute;right:0;bottom:calc(100% + 40px);width:min(340px,calc(100vw - 24px));
-        background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-pop);overflow:hidden;z-index:2}
+        max-height:min(72dvh,calc(100dvh - 248px));overflow-y:auto;overscroll-behavior:contain;
+        background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-pop);z-index:2}
       .wd-nest.wd-panel-below .wd-guide{bottom:auto;top:calc(100% + 14px)}
       .wd-nest.wd-panel-left .wd-guide{right:auto;left:0}
       .wd-nest.wd-panel-left .wd-greet{right:auto;left:0}
@@ -706,8 +708,63 @@
       }
       @media(prefers-reduced-motion:reduce){ .wd-glimmer-figure,.wd-glimmer-img,.wd-sun{animation:none} .wd-nest{transition:none} }
     </style>
-  </head>
+  
+<style>
+/* ===== alive layer (playhtml) — Andy 2026-12-18: containers stay white,
+   only the sky behind the rising stars turns purple ===== */
+#skyDusk{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:linear-gradient(180deg,#3b2566 0%,#5b3a8e 45%,#8e5aa8 78%,#c98bb8 100%)}
+body.dusk #skyDusk{opacity:1}
+/* starCanvas comes after #skyDusk in DOM at same z-index, so stars paint on top, unobscured */
+.gutter{position:fixed;top:0;bottom:0;width:max(0px,calc((100vw - 1180px)/2));z-index:2;pointer-events:none}
+.gutter.left{left:0}.gutter.right{right:0}
+.scribble{position:absolute;width:88px;height:88px;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--tilt,0deg));filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.scribble img{width:100%;height:100%;image-rendering:pixelated}
+body.pin-mode{cursor:copy}
+body.pin-mode .gutter{pointer-events:auto;background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(201,111,46,.10) 14px 28px)}
+.alive{margin:36px 0 8px;background:var(--surface);border:1.5px dashed var(--teal);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:22px 24px}
+.alive h3{font-size:1.12rem;margin-bottom:4px}
+.alive .hint{color:var(--ink-2);font-size:.93rem}
+.alive .presence{font-size:.85rem;color:var(--ink-2);margin-top:6px}
+.alive .presence .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#5aa469;margin-right:.4em}
+.alive .row{display:flex;flex-wrap:wrap;gap:1.6rem;align-items:flex-start;margin-top:1.2rem}
+.alive .toy{text-align:center;font-size:.8rem;margin:0}
+.alive .toy figcaption{margin-top:.45rem;color:var(--ink-2);max-width:11em}
+#lamp{cursor:pointer;background:none;border:none;padding:0}
+#lamp .shade{width:74px;height:52px;margin:0 auto;background:#e8dcc3;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);transition:background .6s,filter .6s}
+#lamp .stem{width:6px;height:44px;background:#8a7a5f;margin:0 auto}
+#lamp .base{width:44px;height:8px;border-radius:4px;background:#8a7a5f;margin:0 auto}
+body.dusk #lamp .shade{background:#ffd98a;filter:drop-shadow(0 0 22px rgba(255,205,110,.9))}
+#earth{width:150px;height:150px;border-radius:50%;cursor:grab;position:relative;margin:0 auto;overflow:hidden;
+  background:#2c5f8a url("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg") repeat-x center/300px 150px;
+  box-shadow:inset -22px -14px 34px rgba(0,0,0,.55),inset 10px 8px 22px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.25);touch-action:none}
+#earth::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,transparent 42%,rgba(0,0,0,.38) 82%,rgba(0,0,0,.62));pointer-events:none}
+#earth:active{cursor:grabbing}
+.padwrap{text-align:center}
+#pad{width:192px;height:192px;background:#fffdf7;border:1.5px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+.padbtns{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem;flex-wrap:wrap}
+.alive button.act{font-size:.85rem;cursor:pointer;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:999px;padding:.42rem 1rem}
+.alive button.act:hover,.alive button.act[aria-pressed="true"]{background:var(--teal);color:#fff}
+.inks{display:flex;gap:.4rem;justify-content:center;margin-top:.55rem}
+.ink{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.ink[aria-pressed="true"]{border-color:var(--ink)}
+#pinBanner{display:none;font-size:.9rem;background:var(--teal);color:#fff;border-radius:10px;padding:.6rem 1rem;margin-top:1rem}
+body.pin-mode #pinBanner{display:block}
+#scribbleStrip{display:none}
+@media (max-width:1300px){.gutter{display:none}#scribbleStrip{display:flex;gap:6px;overflow-x:auto;padding:.6rem 0;min-height:76px}
+#scribbleStrip img{width:72px;height:72px;flex:0 0 auto;image-rendering:pixelated;background:rgba(255,255,255,.35);border-radius:10px}
+body.pin-mode{cursor:default}}
+#guestbook ul{list-style:none;margin:.8rem 0;padding:0;max-height:220px;overflow:auto}
+#guestbook li{padding:.45rem 0;border-bottom:1px solid var(--line);line-height:1.45}
+#guestbook form{display:flex;gap:.5rem;flex-wrap:wrap}
+#guestbook input{flex:1 1 200px;font:inherit;font-size:.95rem;padding:.5rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit}
+</style>
+</head>
   <body>
+    <div id="skyDusk" aria-hidden="true"></div>
+    <div id="margin-scribbles" hidden></div>
+    <div class="gutter left" id="gutterL" aria-hidden="true"></div>
+    <div class="gutter right" id="gutterR" aria-hidden="true"></div>
     <canvas id="starCanvas" aria-hidden="true"></canvas>
     <div id="sparkleLayer" aria-hidden="true"></div>
     <header class="topbar">
@@ -1054,6 +1111,46 @@
             <a class="btn btn-ghost" href="https://github.com/adiazjmj-cpu" target="_blank" rel="noopener">GitHub ↗</a>
             <a class="btn btn-primary" href="mailto:adiazjmj@gmail.com">Email Andy</a>
           </section>
+          <!-- alive layer: shared room (playhtml), local-first -->
+          <section class="alive" aria-label="The room is alive">
+            <h3>The room is alive</h3>
+            <p class="hint">Everything in this dashed border is shared with everyone who visits —
+              powered by <a href="https://playhtml.fun" target="_blank" rel="noopener">playhtml</a>.
+              Leave a trace; find someone else's. Your own dashboard arrangement stays yours, on your device.</p>
+            <p class="presence"><span class="dot"></span><span id="presence">connecting to the room…</span> <span id="syncStatus" style="opacity:.65"></span></p>
+            <div class="row">
+              <figure class="toy">
+                <button id="lamp" type="button" aria-label="Toggle the lamp for everyone" aria-pressed="false">
+                  <div class="shade"></div><div class="stem"></div><div class="base"></div>
+                </button>
+                <figcaption>Turn the lamp on or off — for everyone. Dusk turns the sky behind the stars purple.</figcaption>
+              </figure>
+              <figure class="toy">
+                <div id="earth" role="img" aria-label="Spinning Earth — drag to spin"></div>
+                <figcaption>Drag to spin the Earth — NASA Blue Marble texture, momentum and all. Rotation is shared.</figcaption>
+              </figure>
+              <div class="padwrap">
+                <canvas id="pad" width="64" height="64" aria-label="Scribble pad"></canvas>
+                <div class="inks" id="inks" role="group" aria-label="Ink colour"></div>
+                <div class="padbtns">
+                  <button class="act" id="padClear" type="button">Clear</button>
+                  <button class="act" id="padPin" type="button" aria-pressed="false">Pin it in the margin</button>
+                </div>
+                <div id="scribbleStrip" aria-label="Margin scribbles"></div>
+              </div>
+            </div>
+            <div id="pinBanner">Now click in either margin to pin your scribble there. On a narrow screen it joins the strip instead. Esc cancels.</div>
+            <div id="guestbook">
+              <h3>Guestbook</h3>
+              <ul id="guestList"></ul>
+              <form id="guestForm">
+                <input id="guestInput" maxlength="120" placeholder="Leave a line for the next visitor…" aria-label="Guestbook message" autocomplete="off">
+                <button class="act" type="submit">Sign</button>
+              </form>
+            </div>
+            <p class="hint" style="margin-top:1rem">Shared traces are public and self-cleaning: the newest 24 scribbles and 20 guestbook lines are kept, older ones gently fade away. Glimmer tidies.</p>
+          </section>
+
         </div>
       </div>
 
@@ -2491,7 +2588,220 @@
           var SRCDOC='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}</style></head><body>'
             +'<script src="https://ssl.gstatic.com/trends_nrtr/4116_RC01/embed_loader.js"><\/script>'
             +'<script>try{if(window.trends&&window.trends.embed&&window.trends.embed.renderExploreWidget){trends.embed.renderExploreWidget("TIMESERIES", {"comparisonItem":[{"keyword":"news","geo":"","time":"now 7-d"},{"keyword":"weather","geo":"","time":"now 7-d"},{"keyword":"health","geo":"","time":"now 7-d"}],"category":0,"property":""}, {"exploreQuery":"date=now%207-d&q=news,weather,health","guestPath":"https://trends.google.com:443/trends/embed/"});}}catch(e){}<\/script>'
-            +'</body></html>';
+            +'<script>
+
+/* LOCAL-FIRST: no imports. Sync layer below dynamically imports playhtml; if it never connects, everything here still works. */
+window.__sync={}; const sync=window.__sync;
+
+/* ---------- margin scribbles (centerpiece) ---------- */
+const MAX_SCRIBBLES = 24;
+const pad = document.getElementById("pad");
+const pen = pad.getContext("2d");
+pen.lineWidth = 4; pen.lineCap = "round"; pen.lineJoin = "round";
+pen.strokeStyle = "#2b2118";
+let drew = false, drawing = false;
+
+const INKS = ["#2b2118", "#c96f2e", "#2c5f8a", "#5aa469", "#b03a5b"];
+const inksEl = document.getElementById("inks");
+INKS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "ink"; b.type = "button"; b.style.background = c;
+  b.setAttribute("aria-label", "Ink " + c);
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.onclick = () => { pen.strokeStyle = c;
+    inksEl.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true"); };
+  inksEl.appendChild(b);
+});
+
+const toPad = e => { const r = pad.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * 64, (e.clientY - r.top) / r.height * 64]; };
+pad.addEventListener("pointerdown", e => { drawing = true; drew = true;
+  pad.setPointerCapture(e.pointerId);
+  pen.beginPath(); pen.moveTo(...toPad(e)); pen.lineTo(...toPad(e)); pen.stroke(); });
+pad.addEventListener("pointermove", e => { if (!drawing) return;
+  pen.lineTo(...toPad(e)); pen.stroke(); });
+pad.addEventListener("pointerup", () => drawing = false);
+document.getElementById("padClear").onclick = () => { pen.clearRect(0,0,64,64); drew = false; };
+
+/* Scribble record: {id, src (64x64 PNG data URL), side:"L"|"R",
+   x: 0..1 across that margin, y: 0..1 down the page, tilt: deg}
+   Position is relative, so it lands in the margin at any window size
+   and can never cover the content column. */
+const gutterL = document.getElementById("gutterL");
+const gutterR = document.getElementById("gutterR");
+const strip = document.getElementById("scribbleStrip");
+
+function renderScribbles({ data }) {
+  const list = data.scribbles || [];
+  if (list.length) localScribbles = list;
+  for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
+    gutter.replaceChildren(...list
+      .map((s, i) => ({ s, i })).filter(({ s }) => s.side === side)
+      .map(({ s, i }) => {
+        const d = document.createElement("div");
+        d.className = "scribble";
+        /* gentle fade: oldest of the kept set are faintest */
+        d.style.opacity = String(0.45 + 0.55 * (list.length <= 1 ? 1 : i / (list.length - 1)));
+        d.style.left = (s.x * 100) + "%";
+        d.style.top = (s.y * 100) + "%";
+        d.style.setProperty("--tilt", (s.tilt || 0) + "deg");
+        const img = document.createElement("img");
+        img.src = s.src; img.alt = "";
+        d.appendChild(img);
+        return d;
+      }));
+  }
+  /* narrow screens: same scribbles as a strip */
+  strip.replaceChildren(...list.map(s => {
+    const img = document.createElement("img"); img.src = s.src; img.alt = ""; return img;
+  }));
+}
+const scribbles = { setData(fn){ sync.queue?.("margin-scribbles", fn); } };
+
+/* pin mode: click a margin to place; strip fallback when margins collapse */
+const pinBtn = document.getElementById("padPin");
+let pinning = false;
+function setPinning(on) {
+  pinning = on;
+  document.body.classList.toggle("pin-mode", on);
+  pinBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  pinBtn.textContent = on ? "Click a margin…" : "Pin it in the margin";
+}
+pinBtn.onclick = () => {
+  if (!drew) { pinBtn.textContent = "Scribble something first"; return; }
+  if (window.innerWidth <= 1300) { pin("L", 0.5, 0.5); return; }
+  setPinning(!pinning);
+};
+let localScribbles = [];
+function pin(side, x, y) {
+  const src = pad.toDataURL("image/png");
+  const rec = { id: crypto.randomUUID(), src, side,
+    x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
+    tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 };
+  localScribbles = [...localScribbles, rec].slice(-MAX_SCRIBBLES);
+  renderScribbles({ data: { scribbles: localScribbles } }); /* optimistic: pin shows instantly */
+  try { scribbles.setData(data => {
+    data.scribbles.push({ id: crypto.randomUUID(), src, side,
+      x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
+      tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 });
+    if (data.scribbles.length > MAX_SCRIBBLES)
+      data.scribbles.splice(0, data.scribbles.length - MAX_SCRIBBLES);
+  }); } catch(e) { console.warn("scribble sync", e); }
+  pen.clearRect(0, 0, 64, 64); drew = false; setPinning(false);
+}
+for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
+  gutter.addEventListener("click", e => {
+    if (!pinning) return;
+    const r = gutter.getBoundingClientRect();
+    pin(side, (e.clientX - r.left) / r.width,
+        (e.clientY + window.scrollY) / document.documentElement.scrollHeight);
+  });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") setPinning(false); });
+
+/* ---------- lamp: shared day/dusk ---------- */
+/* can-toggle flips shared state; we mirror it onto <body> so the
+   whole room changes mood. Observe the attribute playhtml sets. */
+const lamp = document.getElementById("lamp");
+let dusk = false;
+function applyDusk(v){ dusk = !!v; document.body.classList.toggle("dusk", dusk);
+  lamp.setAttribute("aria-pressed", dusk ? "true" : "false"); }
+const lampShared = { setData(fn){ sync.queue?.("lamp", fn); } };
+lamp.addEventListener("click", () => {
+  applyDusk(!dusk); /* optimistic: works even before/without sync */
+  try { lampShared.setData(data => { data.dusk = dusk; }); }
+  catch(e){ console.warn("lamp sync", e); }
+});
+/* ---------- Earth: drag-spin, momentum, shared rotation ---------- */
+const earth = document.getElementById("earth");
+let rot = 0, vel = 12, draggingE = false, lastX = 0, lastT = 0, lastSync = 0;
+const earthShared = { setData(fn){ sync.queue?.("earth", fn); } };
+function syncEarth(){ const now = performance.now();
+  if (now - lastSync < 400) return; lastSync = now;
+  try { earthShared.setData(d => { d.rot = Math.round(rot); }); } catch(e){} }
+earth.addEventListener("pointerdown", e => { draggingE = true; lastX = e.clientX;
+  lastT = performance.now(); earth.setPointerCapture(e.pointerId); });
+earth.addEventListener("pointermove", e => { if (!draggingE) return;
+  const now = performance.now(), dx = e.clientX - lastX;
+  rot -= dx * 1.6; vel = -dx * 1.6 / Math.max(1, now - lastT) * 1000;
+  lastX = e.clientX; lastT = now;
+  if (navigator.vibrate && Math.abs(dx) > 14) navigator.vibrate(4); });
+earth.addEventListener("pointerup", () => { draggingE = false; syncEarth(); });
+let prevFrame = performance.now(), tickAcc = 0;
+(function spin(now){ const dt = Math.min(.05, (now - prevFrame) / 1000); prevFrame = now;
+  if (!draggingE) { rot += vel * dt; vel *= Math.pow(.35, dt); /* friction */
+    if (Math.abs(vel) < 6) vel = 6; /* gentle idle rotation, never dead */
+    tickAcc += Math.abs(vel) * dt;
+    if (tickAcc > 45) { tickAcc = 0;
+      if (navigator.vibrate && Math.abs(vel) > 120) navigator.vibrate(3); } }
+  earth.style.backgroundPosition = (-rot) + "px center";
+  requestAnimationFrame(spin); })(prevFrame);
+
+/* ---------- guestbook ---------- */
+const MAX_GUEST = 20; let localGuest=[];
+function renderGuest({ data }) { if(data.entries?.length) localGuest=data.entries;
+  const ul = document.getElementById("guestList");
+  ul.replaceChildren(...(data.entries || []).slice().reverse().map(en => {
+    const li = document.createElement("li");
+    li.textContent = en.text;   /* textContent: no HTML injection */
+    return li;
+  }));
+}
+const guestbook = { setData(fn){ sync.queue?.("guestbook", fn); } };
+document.getElementById("guestForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = document.getElementById("guestInput");
+  const text = input.value.trim().slice(0, 120);
+  if (!text) return;
+  renderGuest({data:{entries:[...localGuest,{text}]}}); localGuest.push({text});
+  guestbook.setData(data => {
+    data.entries.push({ id: crypto.randomUUID(), text });
+    if (data.entries.length > MAX_GUEST)
+      data.entries.splice(0, data.entries.length - MAX_GUEST);
+  });
+  input.value = "";
+});
+
+window.__local={renderScribbles,applyDusk,renderGuest,showPresence:(n)=>{document.getElementById("presence").textContent=n<=1?"you're the first one here — leave a trace":n+" here now, including you";},setRot:(r)=>{if(!draggingE&&Math.abs(vel)<30)rot=r;},getRot:()=>rot};
+
+</script>
+<script type="module">
+
+/* SYNC LAYER: best-effort. Failure here never breaks local play. */
+const status=document.getElementById("syncStatus");
+const setStatus=t=>{status.textContent=t;console.info("[playhtml]",t);};
+const pending={};
+window.__sync.queue=(name,fn)=>{ (pending[name]??=[]).push(fn); flush(name); };
+let handles={};
+function flush(name){ const h=handles[name]; if(!h) return;
+  for(const fn of pending[name]||[]) { try{h.setData(fn);}catch(e){console.warn("[playhtml] setData",name,e);} }
+  pending[name]=[]; }
+setStatus("· sync: connecting…");
+try{
+  const { playhtml } = await import("https://unpkg.com/playhtml@latest");
+  const L=window.__local;
+  handles["margin-scribbles"]=playhtml.register("margin-scribbles",{defaultData:{scribbles:[]},update:L.renderScribbles});
+  handles["lamp"]=playhtml.register("lamp",{defaultData:{dusk:false},update:({data})=>L.applyDusk(data.dusk)});
+  handles["earth"]=playhtml.register("earth",{defaultData:{rot:0},update:({data})=>L.setRot(data.rot||0)});
+  handles["guestbook"]=playhtml.register("guestbook",{defaultData:{entries:[]},update:L.renderGuest});
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("init timeout 8s")),8000));
+  await Promise.race([playhtml.init({onError:e=>{console.warn("[playhtml] onError",e);setStatus("· sync: error (local play still works)");}}),timeout]);
+  setStatus("· sync: connected ✓ room "+(playhtml.roomId||""));
+  Object.keys(pending).forEach(flush);
+  try{
+    if(playhtml.people?.onChange){ playhtml.people.onChange(e=>L.showPresence(e.length)); L.showPresence(playhtml.people.everyone?.length||1); }
+    else if(playhtml.presence?.onPresenceChange){ playhtml.presence.onPresenceChange("cursor",p=>L.showPresence(p.size)); L.showPresence(playhtml.presence.getPresences().size||1); }
+    else L.showPresence(1);
+  }catch(e){ console.warn("[playhtml] presence",e); L.showPresence(1); }
+}catch(e){
+  console.warn("[playhtml] sync unavailable, local-only mode:",e);
+  setStatus("· sync: offline — local play still works");
+  window.__local.showPresence(1);
+}
+
+</script>
+</body></html>';
           var settled=false;
           function showFallback(){ if(settled) return; settled=true; frame.style.display="none"; if(fb) fb.hidden=false; }
           function checkRendered(){
@@ -2794,24 +3104,84 @@
             var right=window.innerWidth<=760?12:18, bottom=window.innerWidth<=760?104:12; /* desktop home is on the counter (12px); mobile stays above the full-width dock */
             return {left:Math.max(8, window.innerWidth-right-w), top:Math.max(8, window.innerHeight-bottom-h)};
           }
+          /* --- viewport clamp (tourfix): Glimmer + his speech panel must
+             always be fully readable on screen. The old code flipped the
+             panel at hardcoded 340px/320px thresholds, ignoring the
+             panel's real height (which grows as the typewriter types)
+             and the actual viewport, so on short/narrow screens the
+             panel ran off the bottom or side. Now: measure the real
+             panel, flip above/below and left/right based on real room,
+             clamp the nest so nest+panel+status pill all fit with a
+             margin, and re-clamp on resize/scroll/panel growth. --- */
+          var lastFlyEl=null, clampRaf=0;
+          function visiblePanel(){
+            if(guide && !guide.hidden) return guide;
+            if(greet && !greet.hidden) return greet;
+            return null;
+          }
+          function clampNest(desiredLeft, desiredTop){
+            var m=12, vw=window.innerWidth, vh=window.innerHeight;
+            var w=nest.offsetWidth||128, h=nest.offsetHeight||209;
+            var panel=visiblePanel();
+            var pw=panel?panel.offsetWidth:0, ph=panel?panel.offsetHeight:0;
+            /* status pill is centred on the nest and can be wider than it */
+            var pillW=statusEl?statusEl.offsetWidth:0;
+            var pillExtra=Math.max(0,(pillW-w)/2);
+            /* vertical: panel above needs ph+40 above the nest;
+               panel below needs 14+ph below it. Pick the side with
+               room; if neither fits at the desired spot, pick the
+               side needing the smaller shift, then clamp. */
+            var aboveTopMin=m+ph+(panel?40:0), aboveTopMax=vh-m-h;
+            var belowTopMin=m, belowTopMax=vh-m-h-(panel?14+ph:0);
+            function shift(top,lo,hi){ return top<lo?lo-top:(top>hi?top-hi:0); }
+            /* if lo>hi (panel+pill wider than viewport) panel wins */
+            function clampVal(v,lo,hi){ return hi<lo?hi:Math.max(lo,Math.min(v,hi)); }
+            var below = panel ? (shift(desiredTop,belowTopMin,belowTopMax) <
+                                 shift(desiredTop,aboveTopMin,aboveTopMax)) : false;
+            /* prefer above (original look) on ties / when it fits */
+            if(panel && shift(desiredTop,aboveTopMin,aboveTopMax)===0) below=false;
+            var top=below ? clampVal(desiredTop,belowTopMin,belowTopMax)
+                          : clampVal(desiredTop,aboveTopMin,aboveTopMax);
+            if(belowTopMax<belowTopMin && below) top=belowTopMin;
+            if(aboveTopMax<aboveTopMin && !below) top=Math.max(m,aboveTopMax);
+            /* horizontal: panel right-aligned extends (pw-w) left of
+               the nest; flipped (panel-left) extends pw right of it. */
+            var rightLeftMin=m+Math.max(pillExtra,panel?pw-w:0), rightLeftMax=vw-m-w;
+            var leftLeftMin=m+pillExtra, leftLeftMax=vw-m-Math.max(w,pw);
+            var flipLeft = panel ? (shift(desiredLeft,leftLeftMin,leftLeftMax) <
+                                    shift(desiredLeft,rightLeftMin,rightLeftMax)) : false;
+            if(panel && shift(desiredLeft,rightLeftMin,rightLeftMax)===0) flipLeft=false;
+            var left=flipLeft ? clampVal(desiredLeft,leftLeftMin,leftLeftMax)
+                              : clampVal(desiredLeft,rightLeftMin,rightLeftMax);
+            nest.style.left=left+"px"; nest.style.top=top+"px";
+            nest.style.right="auto"; nest.style.bottom="auto";
+            nest.classList.toggle("wd-panel-below", !!below);
+            nest.classList.toggle("wd-panel-left", !!flipLeft);
+            return {left:left, top:top};
+          }
+          function reclamp(){
+            var left=parseFloat(nest.style.left), top=parseFloat(nest.style.top);
+            if(isNaN(left)||isNaN(top)){ var p=homePos(); left=p.left; top=p.top; }
+            clampNest(left, top);
+          }
+          function scheduleReclamp(){
+            if(clampRaf) return;
+            clampRaf=requestAnimationFrame(function(){ clampRaf=0; reclamp(); });
+          }
           function placeHome(){
             var p=homePos();
-            nest.style.left=p.left+"px"; nest.style.top=p.top+"px";
-            nest.style.right="auto"; nest.style.bottom="auto";
-            nest.classList.remove("wd-panel-below","wd-panel-left");
-            flying=false;
+            flying=false; lastFlyEl=null;
+            clampNest(p.left, p.top);
           }
           function flyTo(el){
             if(!el) return;
+            lastFlyEl=el;
             try{ el.scrollIntoView({behavior:"auto", block:"center"}); }catch(e){}
             var r=el.getBoundingClientRect(), w=nest.offsetWidth||128, h=nest.offsetHeight||209;
-            var left=Math.max(8, Math.min(r.left-6, window.innerWidth-w-8));
-            var top=Math.max(8, r.top-h-6);
-            nest.style.left=left+"px"; nest.style.top=top+"px";
-            nest.style.right="auto"; nest.style.bottom="auto";
-            nest.classList.toggle("wd-panel-below", top<340);
-            nest.classList.toggle("wd-panel-left", left<320);
             flying=true;
+            clampNest(r.left-6, r.top-h-6);
+            /* panel height changes as text types in — re-clamp next frame */
+            scheduleReclamp();
           }
 
           function holdTour(kind){
@@ -3074,7 +3444,17 @@
             if(e.key==="Escape" && !guide.hidden && !document.querySelector(".wd-fs")){ rest(); }
             else if(e.key==="Escape" && greet && !greet.hidden){ dismissGreet(); }
           });
-          window.addEventListener("resize", function(){ if(!flying) placeHome(); });
+          window.addEventListener("resize", function(){
+            if(flying && lastFlyEl){ flyTo(lastFlyEl); }
+            else if(flying){ scheduleReclamp(); }
+            else { placeHome(); }
+          });
+          window.addEventListener("scroll", scheduleReclamp, {passive:true});
+          if(window.ResizeObserver){
+            var panelRO=new ResizeObserver(scheduleReclamp);
+            if(guide) panelRO.observe(guide);
+            if(greet) panelRO.observe(greet);
+          }
           placeHome();
           renderStatus();
           maybeGreet();
