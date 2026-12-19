@@ -795,6 +795,22 @@ body.pin-mode{cursor:default}}
 #guestbook li{padding:.45rem 0;border-bottom:1px solid var(--line);line-height:1.45}
 #guestbook form{display:flex;gap:.5rem;flex-wrap:wrap}
 #guestbook input{flex:1 1 200px;font:inherit;font-size:.95rem;padding:.5rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit}
+/* Mobile only (Andy): dashed alive room between weather (last widget) and
+   World Dashboard "The world, at a glance". Desktop order unchanged. */
+@media (max-width:760px){
+  main>.wrap{display:flex;flex-direction:column}
+  main>.wrap>.greet{order:1}
+  main>.wrap>.search-card{order:2}
+  main>.wrap>.dash-bar{order:3}
+  main>.wrap>#panel-home{order:4}
+  main>.wrap>#panel-bookmarks{order:5}
+  main>.wrap>#panel-notes{order:6}
+  main>.wrap>#panel-updates{order:7}
+  main>.wrap>.alive{order:8;margin-top:22px}
+  main>.wrap>#worldDash{order:9}
+  main>.wrap>.glimmer-strip{order:10}
+  main>.wrap>.andy-strip{order:11}
+}
 </style>
 </head>
   <body>
