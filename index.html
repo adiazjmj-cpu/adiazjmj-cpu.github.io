@@ -673,11 +673,17 @@
       .wd-sun.is-awake{animation:none;
         box-shadow:0 0 0 3px var(--teal-soft),0 0 18px 4px rgba(255,213,74,.9),0 0 36px 10px rgba(255,213,74,.4)}
       .wd-sun:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-      /* status pill: always names what he is doing, in monospace */
-      .wd-status{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
+      /* status pill: always names what he is doing, in monospace. It is wider
+         than the nest, so centring it on the nest pushed it off the right edge
+         at home (Andy 2026-12-19). Default: right edge aligned with the nest
+         (fits at home before JS runs); fitStatusPill() then centres it and
+         shifts it back inside the viewport whenever the nest is near an edge.
+         Capped at viewport-24px, ellipsised, so it can always fit. */
+      .wd-status{position:absolute;bottom:calc(100% + 14px);right:0;left:auto;transform:none;
         font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;letter-spacing:.02em;
         white-space:nowrap;background:#1f2937;color:#e5e7eb;border-radius:999px;padding:3px 9px;
-        box-shadow:0 4px 10px -3px rgba(0,0,0,.35);pointer-events:none;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+        box-shadow:0 4px 10px -3px rgba(0,0,0,.35);pointer-events:none;box-sizing:border-box;
+        max-width:min(230px,calc(100vw - 24px));overflow:hidden;text-overflow:ellipsis}
       /* greeting bubble: one small hello, then he waits */
       .wd-greet{position:absolute;right:0;bottom:calc(100% + 40px);width:min(280px,calc(100vw - 24px));
         max-height:min(72dvh,calc(100dvh - 248px));overflow-y:auto;
@@ -2893,12 +2899,40 @@ body.pin-mode{cursor:default}}
           var tourIdx=-1, hlEl=null, frameIdx=0, narrating=false,
               tourPaused=false, tourHeld=false, flying=false,
               typeTimer=null, tourTimer=null, homeTimer=null, labelTimer=null,
-              statusState="resting at perch", typeToken=0, currentLine="";
+              statusState="resting at perch", typeToken=0, currentLine="",
+              lastNestLeft=null;
 
           /* --- status pill: always names what he is doing --- */
+          /* The pill is centred on the nest but wider than it, so near either
+             screen edge it must slide sideways (flip its alignment) to stay
+             fully in view with a 12px margin — the nest itself does not move.
+             Called from clampNest, drag, and every status text change (a new
+             line has a new width). The nameplate to the nest's left hides
+             when there is no room for it, as it already did on panel-left. */
+          function fitStatusPill(nestLeft){
+            if(nestLeft===null || nestLeft===undefined || isNaN(nestLeft)){
+              nestLeft = nest.getBoundingClientRect().left;
+            }
+            var m=12, vw=window.innerWidth, w=nest.offsetWidth||128;
+            if(statusEl){
+              var pillW=Math.min(statusEl.offsetWidth||0, Math.max(0, vw-2*m));
+              if(pillW>0){
+                var desired=nestLeft + w/2 - pillW/2;
+                var clamped=Math.max(m, Math.min(desired, vw-m-pillW));
+                statusEl.style.left="50%"; statusEl.style.right="auto";
+                statusEl.style.transform="translateX(calc(-50% + "+(clamped-desired)+"px))";
+              }
+            }
+            if(nestLabel){
+              var labelW=nestLabel.offsetWidth||0;
+              nestLabel.style.visibility =
+                (labelW>0 && nestLeft < m+labelW+8) ? "hidden" : "";
+            }
+          }
           function renderStatus(){
             if(!statusEl) return;
             statusEl.textContent = "glimmer · " + statusState + (frameIdx!==0 ? " · " + FRAMES[frameIdx].name : "");
+            fitStatusPill(lastNestLeft);
           }
           function setStatus(s){ statusState=s; renderStatus(); }
 
@@ -2971,15 +3005,18 @@ body.pin-mode{cursor:default}}
             var w=nest.offsetWidth||128, h=nest.offsetHeight||209;
             var panel=visiblePanel();
             var pw=panel?panel.offsetWidth:0, ph=panel?panel.offsetHeight:0;
-            /* status pill is centred on the nest and can be wider than it */
-            var pillW=statusEl?statusEl.offsetWidth:0;
-            var pillExtra=Math.max(0,(pillW-w)/2);
+            /* status pill sits 14px above the nest and is wider than it:
+               reserve its height above the nest so it never leaves the top
+               of the screen; horizontally it slides (fitStatusPill), so it
+               no longer pushes the nest sideways. */
+            var pillH=statusEl?statusEl.offsetHeight:0;
+            var pillSpace=pillH+14;
             /* vertical: panel above needs ph+40 above the nest;
                panel below needs 14+ph below it. Pick the side with
                room; if neither fits at the desired spot, pick the
                side needing the smaller shift, then clamp. */
-            var aboveTopMin=m+ph+(panel?40:0), aboveTopMax=vh-m-h;
-            var belowTopMin=m, belowTopMax=vh-m-h-(panel?14+ph:0);
+            var aboveTopMin=panel?m+ph+40:m+pillSpace, aboveTopMax=vh-m-h;
+            var belowTopMin=m+pillSpace, belowTopMax=vh-m-h-(panel?14+ph:0);
             function shift(top,lo,hi){ return top<lo?lo-top:(top>hi?top-hi:0); }
             /* if lo>hi (panel+pill wider than viewport) panel wins */
             function clampVal(v,lo,hi){ return hi<lo?hi:Math.max(lo,Math.min(v,hi)); }
@@ -2990,11 +3027,11 @@ body.pin-mode{cursor:default}}
             var top=below ? clampVal(desiredTop,belowTopMin,belowTopMax)
                           : clampVal(desiredTop,aboveTopMin,aboveTopMax);
             if(belowTopMax<belowTopMin && below) top=belowTopMin;
-            if(aboveTopMax<aboveTopMin && !below) top=Math.max(m,aboveTopMax);
+            if(aboveTopMax<aboveTopMin && !below) top=panel?Math.max(m,aboveTopMax):aboveTopMin;
             /* horizontal: panel right-aligned extends (pw-w) left of
                the nest; flipped (panel-left) extends pw right of it. */
-            var rightLeftMin=m+Math.max(pillExtra,panel?pw-w:0), rightLeftMax=vw-m-w;
-            var leftLeftMin=m+pillExtra, leftLeftMax=vw-m-Math.max(w,pw);
+            var rightLeftMin=m+Math.max(0,panel?pw-w:0), rightLeftMax=vw-m-w;
+            var leftLeftMin=m, leftLeftMax=vw-m-Math.max(w,pw);
             var flipLeft = panel ? (shift(desiredLeft,leftLeftMin,leftLeftMax) <
                                     shift(desiredLeft,rightLeftMin,rightLeftMax)) : false;
             if(panel && shift(desiredLeft,rightLeftMin,rightLeftMax)===0) flipLeft=false;
@@ -3004,6 +3041,8 @@ body.pin-mode{cursor:default}}
             nest.style.right="auto"; nest.style.bottom="auto";
             nest.classList.toggle("wd-panel-below", !!below);
             nest.classList.toggle("wd-panel-left", !!flipLeft);
+            lastNestLeft=left;
+            fitStatusPill(left);
             return {left:left, top:top};
           }
           function reclamp(){
@@ -3435,10 +3474,13 @@ body.pin-mode{cursor:default}}
             }
             e.preventDefault();
             var w=nest.offsetWidth||128, h=nest.offsetHeight||209;
-            var left=Math.max(4, Math.min(window.innerWidth-w-4, e.clientX-dragState.grabDX));
-            var top=Math.max(4, Math.min(window.innerHeight-h-4, e.clientY-dragState.grabDY));
+            var pillSpace=(statusEl?statusEl.offsetHeight:0)+14;
+            var left=Math.max(12, Math.min(window.innerWidth-w-12, e.clientX-dragState.grabDX));
+            var top=Math.max(12+pillSpace, Math.min(window.innerHeight-h-12, e.clientY-dragState.grabDY));
             nest.style.left=left+"px"; nest.style.top=top+"px";
             nest.style.right="auto"; nest.style.bottom="auto";
+            lastNestLeft=left;
+            fitStatusPill(left);
             dragState.feature=featureAtPoint(e.clientX, e.clientY);
             setDropHl(dragState.feature ? dragState.feature.el : null);
             if(dragState.feature) setStatus("drop to explain · "+dragState.feature.label);
@@ -3503,6 +3545,13 @@ body.pin-mode{cursor:default}}
             var panelRO=new ResizeObserver(scheduleReclamp);
             if(guide) panelRO.observe(guide);
             if(greet) panelRO.observe(greet);
+            if(statusEl){
+              var pillRO=new ResizeObserver(function(){ fitStatusPill(lastNestLeft); });
+              pillRO.observe(statusEl);
+            }
+          }
+          if(window.visualViewport){
+            window.visualViewport.addEventListener("resize", scheduleReclamp);
           }
           placeHome();
           renderStatus();
