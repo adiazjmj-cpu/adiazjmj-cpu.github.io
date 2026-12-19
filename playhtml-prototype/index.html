@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andy — a quiet room, alive (playhtml prototype)</title>
+<style>
+  :root{
+    --ink:#2b2118; --paper:#f7f1e5; --card:#fffaf0; --line:#e3d5bd;
+    --accent:#c96f2e; --sky:#7fb3c8; --dusk-ink:#f3e9d7; --dusk-paper:#232038;
+    --dusk-card:#2e2a4a; --dusk-line:#4a4470;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:ui-serif,Georgia,serif;color:var(--ink);background:var(--paper);
+       transition:background .8s ease,color .8s ease;overflow-x:hidden}
+  body.dusk{color:var(--dusk-ink);background:var(--dusk-paper)}
+  /* ---- margin gutters: where scribbles live ---- */
+  .gutter{position:fixed;top:0;bottom:0;width:max(0px,calc((100vw - 880px)/2));z-index:5;
+          pointer-events:none}
+  .gutter.left{left:0}.gutter.right{right:0}
+  .scribble{position:absolute;width:88px;height:88px;pointer-events:none;
+            transform:translate(-50%,-50%) rotate(var(--tilt,0deg));
+            filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+  .scribble img{width:100%;height:100%;image-rendering:pixelated}
+  main{max-width:880px;margin:0 auto;padding:2.5rem 1.25rem 6rem;position:relative;z-index:1}
+  header .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;opacity:.65;
+                 font-family:ui-sans-serif,system-ui,sans-serif}
+  h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;margin:.4rem 0}
+  .lede{font-size:1.08rem;line-height:1.6;max-width:38em}
+  .presence{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem;opacity:.8}
+  .presence .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;
+                 background:#5aa469;margin-right:.4em;vertical-align:baseline}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:2rem 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;
+        transition:background .8s ease,border-color .8s ease}
+  body.dusk .card{background:var(--dusk-card);border-color:var(--dusk-line)}
+  .card h2{font-size:1.05rem;margin:.1rem 0 .4rem}
+  .card p{margin:0;line-height:1.55;font-size:.95rem;opacity:.88}
+  /* ---- alive layer ---- */
+  .alive{border:1.5px dashed var(--accent);border-radius:20px;padding:1.4rem;margin:2.5rem 0}
+  .alive h2{margin-top:0}
+  .alive .hint{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem;opacity:.75;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:1.6rem;align-items:flex-start;margin-top:1.2rem}
+  .toy{text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.8rem}
+  .toy figcaption{margin-top:.45rem;opacity:.75;max-width:11em}
+  /* lamp */
+  #lamp{cursor:pointer;background:none;border:none;padding:0}
+  #lamp .shade{width:74px;height:52px;margin:0 auto;background:#e8dcc3;
+    clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);transition:background .6s,filter .6s}
+  #lamp .stem{width:6px;height:44px;background:#8a7a5f;margin:0 auto}
+  #lamp .base{width:44px;height:8px;border-radius:4px;background:#8a7a5f;margin:0 auto}
+  body.dusk #lamp .shade{background:#ffd98a;filter:drop-shadow(0 0 22px rgba(255,205,110,.9))}
+  /* earth: pure CSS globe, drag me (can-move) */
+  #earth{width:96px;height:96px;border-radius:50%;cursor:grab;position:relative;margin:0 auto;
+    background:
+      radial-gradient(circle at 32% 30%, #8fd0a8 0 16%, transparent 17%),
+      radial-gradient(circle at 62% 55%, #6fbf8f 0 20%, transparent 21%),
+      radial-gradient(circle at 45% 78%, #a8d8a0 0 12%, transparent 13%),
+      radial-gradient(circle at 35% 32%, #bfe3f2, #4a90c2 55%, #2c5f8a);
+    box-shadow:inset -14px -10px 24px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.2);
+    touch-action:none}
+  #earth:active{cursor:grabbing}
+  /* scribble pad */
+  .padwrap{text-align:center}
+  #pad{width:192px;height:192px;background:#fffdf7;border:1.5px solid var(--line);
+       border-radius:12px;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+  body.dusk #pad{background:#f7f1e5}
+  .padbtns{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem;flex-wrap:wrap}
+  button.act{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem;cursor:pointer;
+    border:1px solid var(--accent);color:var(--accent);background:transparent;
+    border-radius:999px;padding:.42rem 1rem}
+  button.act:hover{background:var(--accent);color:#fff}
+  button.act[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .inks{display:flex;gap:.4rem;justify-content:center;margin-top:.55rem}
+  .ink{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .ink[aria-pressed="true"]{border-color:var(--ink)}
+  body.pin-mode{cursor:copy}
+  body.pin-mode .gutter{pointer-events:auto;background:repeating-linear-gradient(
+    45deg,transparent 0 14px,rgba(201,111,46,.08) 14px 28px)}
+  #pinBanner{display:none;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem;
+    background:var(--accent);color:#fff;border-radius:10px;padding:.6rem 1rem;margin-top:1rem}
+  body.pin-mode #pinBanner{display:block}
+  /* narrow screens: margins collapse to a strip under the pad */
+  #scribbleStrip{display:none}
+  @media (max-width:1060px){
+    .gutter{display:none}
+    #scribbleStrip{display:flex;gap:6px;overflow-x:auto;padding:.6rem 0;min-height:76px}
+    #scribbleStrip img{width:72px;height:72px;flex:0 0 auto;image-rendering:pixelated;
+      background:rgba(255,255,255,.35);border-radius:10px}
+    body.pin-mode{cursor:default}
+  }
+  /* guestbook */
+  #guestbook ul{list-style:none;margin:.8rem 0;padding:0;max-height:220px;overflow:auto}
+  #guestbook li{padding:.45rem 0;border-bottom:1px solid var(--line);line-height:1.45}
+  body.dusk #guestbook li{border-color:var(--dusk-line)}
+  #guestbook form{display:flex;gap:.5rem;flex-wrap:wrap}
+  #guestbook input{flex:1 1 200px;font:inherit;font-size:.95rem;padding:.5rem .8rem;
+    border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit}
+  footer{opacity:.65;font-size:.9rem;line-height:1.6;margin-top:3rem}
+  .corner a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="gutter left" id="gutterL" aria-hidden="true"></div>
+<div class="gutter right" id="gutterR" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <div class="kicker">Earth's Pulse · World Dashboard · prototype</div>
+    <h1>Hello, I'm Andy — I build medical education for everyone.</h1>
+    <p class="lede">Come as you are — this is a quiet room with the whole world in it.
+      What's trending, what's happening, what's shaking. Stay as long as you like;
+      everything here is patient, and it will all be here when you come back.</p>
+    <p class="presence"><span class="dot"></span><span id="presence">connecting to the room…</span></p>
+  </header>
+
+  <section class="grid" aria-label="The world at a glance">
+    <div class="card"><h2>What's trending</h2><p>What the world is searching for, right now.</p></div>
+    <div class="card"><h2>Current events</h2><p>The day's headlines, gathered into one calm glance.</p></div>
+    <div class="card"><h2>Earthquakes — past 24 hours</h2><p>Listening for the earth…</p></div>
+    <div class="card"><h2>Global TV &amp; radio</h2><p>Television and radio from everywhere, gathered in one place.</p></div>
+  </section>
+
+  <section class="alive" aria-label="The alive layer">
+    <h2>The room is alive</h2>
+    <p class="hint">Everything in this dashed border is shared with everyone who visits —
+      powered by <a href="https://playhtml.fun">playhtml</a>. Leave a trace; find someone else's.
+      Your own dashboard arrangement stays yours, on your device.</p>
+
+    <div class="row">
+      <figure class="toy">
+        <button id="lamp" can-toggle aria-label="Toggle the lamp for everyone">
+          <div class="shade"></div><div class="stem"></div><div class="base"></div>
+        </button>
+        <figcaption>Turn the lamp on or off — for everyone.</figcaption>
+      </figure>
+
+      <figure class="toy">
+        <div id="earth" can-move role="img" aria-label="A little Earth you can drag"></div>
+        <figcaption>Drag the Earth. It stays where you leave it.</figcaption>
+      </figure>
+
+      <div class="padwrap">
+        <canvas id="pad" width="64" height="64" aria-label="Scribble pad"></canvas>
+        <div class="inks" id="inks" role="group" aria-label="Ink colour"></div>
+        <div class="padbtns">
+          <button class="act" id="padClear" type="button">Clear</button>
+          <button class="act" id="padPin" type="button" aria-pressed="false">Pin it in the margin</button>
+        </div>
+        <div id="scribbleStrip" aria-label="Margin scribbles"></div>
+      </div>
+    </div>
+
+    <div id="pinBanner">Now click in either margin to pin your scribble there.
+      On a narrow screen it joins the strip instead. Esc cancels.</div>
+
+    <div id="guestbook">
+      <h3>Guestbook</h3>
+      <ul id="guestList"></ul>
+      <form id="guestForm">
+        <input id="guestInput" maxlength="120" placeholder="Leave a line for the next visitor…"
+               aria-label="Guestbook message" autocomplete="off">
+        <button class="act" type="submit">Sign</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="corner">
+    <h2>Andy's corner</h2>
+    <p>Everything Andy makes lives on his own sites — visit them first-hand:
+      <a href="https://polishjewels.blogspot.com">Pearl Necklace</a> ·
+      <a href="https://dermatologynotesjpg.blogspot.com">Dermatology Notes</a> ·
+      <a href="https://github.com/adiazjmj-cpu">GitHub</a></p>
+  </section>
+
+  <footer>
+    <p>Prototype only — the live homepage is untouched. Shared traces are public and
+      self-cleaning: the newest 24 scribbles and 20 guestbook lines are kept,
+      older ones gently fade away. Glimmer tidies.</p>
+  </footer>
+</main>
+
+<script type="module">
+import { playhtml } from "https://unpkg.com/playhtml@latest";
+
+/* ---------- margin scribbles (centerpiece) ---------- */
+const MAX_SCRIBBLES = 24;
+const pad = document.getElementById("pad");
+const pen = pad.getContext("2d");
+pen.lineWidth = 4; pen.lineCap = "round"; pen.lineJoin = "round";
+pen.strokeStyle = "#2b2118";
+let drew = false, drawing = false;
+
+const INKS = ["#2b2118", "#c96f2e", "#2c5f8a", "#5aa469", "#b03a5b"];
+const inksEl = document.getElementById("inks");
+INKS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "ink"; b.type = "button"; b.style.background = c;
+  b.setAttribute("aria-label", "Ink " + c);
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.onclick = () => { pen.strokeStyle = c;
+    inksEl.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true"); };
+  inksEl.appendChild(b);
+});
+
+const toPad = e => { const r = pad.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * 64, (e.clientY - r.top) / r.height * 64]; };
+pad.addEventListener("pointerdown", e => { drawing = true; drew = true;
+  pad.setPointerCapture(e.pointerId);
+  pen.beginPath(); pen.moveTo(...toPad(e)); pen.lineTo(...toPad(e)); pen.stroke(); });
+pad.addEventListener("pointermove", e => { if (!drawing) return;
+  pen.lineTo(...toPad(e)); pen.stroke(); });
+pad.addEventListener("pointerup", () => drawing = false);
+document.getElementById("padClear").onclick = () => { pen.clearRect(0,0,64,64); drew = false; };
+
+/* Scribble record: {id, src (64x64 PNG data URL), side:"L"|"R",
+   x: 0..1 across that margin, y: 0..1 down the page, tilt: deg}
+   Position is relative, so it lands in the margin at any window size
+   and can never cover the content column. */
+const gutterL = document.getElementById("gutterL");
+const gutterR = document.getElementById("gutterR");
+const strip = document.getElementById("scribbleStrip");
+
+function renderScribbles({ data }) {
+  const list = data.scribbles || [];
+  for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
+    gutter.replaceChildren(...list
+      .map((s, i) => ({ s, i })).filter(({ s }) => s.side === side)
+      .map(({ s, i }) => {
+        const d = document.createElement("div");
+        d.className = "scribble";
+        /* gentle fade: oldest of the kept set are faintest */
+        d.style.opacity = String(0.45 + 0.55 * (list.length <= 1 ? 1 : i / (list.length - 1)));
+        d.style.left = (s.x * 100) + "%";
+        d.style.top = (s.y * 100) + "%";
+        d.style.setProperty("--tilt", (s.tilt || 0) + "deg");
+        const img = document.createElement("img");
+        img.src = s.src; img.alt = "";
+        d.appendChild(img);
+        return d;
+      }));
+  }
+  /* narrow screens: same scribbles as a strip */
+  strip.replaceChildren(...list.map(s => {
+    const img = document.createElement("img"); img.src = s.src; img.alt = ""; return img;
+  }));
+}
+const scribbles = playhtml.register("margin-scribbles", {
+  defaultData: { scribbles: [] },
+  update: renderScribbles,
+  updateElement: renderScribbles,
+});
+
+/* pin mode: click a margin to place; strip fallback when margins collapse */
+const pinBtn = document.getElementById("padPin");
+let pinning = false;
+function setPinning(on) {
+  pinning = on;
+  document.body.classList.toggle("pin-mode", on);
+  pinBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  pinBtn.textContent = on ? "Click a margin…" : "Pin it in the margin";
+}
+pinBtn.onclick = () => {
+  if (!drew) { pinBtn.textContent = "Scribble something first"; return; }
+  if (window.innerWidth <= 1060) { pin("L", 0.5, 0.5); return; }
+  setPinning(!pinning);
+};
+function pin(side, x, y) {
+  const src = pad.toDataURL("image/png");
+  scribbles.setData(data => {
+    data.scribbles.push({ id: crypto.randomUUID(), src, side,
+      x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
+      tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 });
+    if (data.scribbles.length > MAX_SCRIBBLES)
+      data.scribbles.splice(0, data.scribbles.length - MAX_SCRIBBLES);
+  });
+  pen.clearRect(0, 0, 64, 64); drew = false; setPinning(false);
+}
+for (const [gutter, side] of [[gutterL, "L"], [gutterR, "R"]]) {
+  gutter.addEventListener("click", e => {
+    if (!pinning) return;
+    const r = gutter.getBoundingClientRect();
+    pin(side, (e.clientX - r.left) / r.width,
+        (e.clientY + window.scrollY) / document.documentElement.scrollHeight);
+  });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") setPinning(false); });
+
+/* ---------- lamp: shared day/dusk ---------- */
+/* can-toggle flips shared state; we mirror it onto <body> so the
+   whole room changes mood. Observe the attribute playhtml sets. */
+const lamp = document.getElementById("lamp");
+new MutationObserver(() => {
+  /* can-toggle adds/removes the `toggled` class (docs-verified) */
+  document.body.classList.toggle("dusk", lamp.classList.contains("toggled"));
+}).observe(lamp, { attributes: true, attributeFilter: ["class"] });
+
+/* ---------- guestbook ---------- */
+const MAX_GUEST = 20;
+function renderGuest({ element, data }) {
+  const ul = document.getElementById("guestList");
+  ul.replaceChildren(...(data.entries || []).slice().reverse().map(en => {
+    const li = document.createElement("li");
+    li.textContent = en.text;   /* textContent: no HTML injection */
+    return li;
+  }));
+}
+const guestbook = playhtml.register("guestbook", {
+  defaultData: { entries: [] },
+  update: renderGuest,
+  updateElement: renderGuest,
+});
+document.getElementById("guestForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = document.getElementById("guestInput");
+  const text = input.value.trim().slice(0, 120);
+  if (!text) return;
+  guestbook.setData(data => {
+    data.entries.push({ id: crypto.randomUUID(), text });
+    if (data.entries.length > MAX_GUEST)
+      data.entries.splice(0, data.entries.length - MAX_GUEST);
+  });
+  input.value = "";
+});
+
+/* ---------- presence ---------- */
+const presenceEl = document.getElementById("presence");
+function showPresence(n) {
+  presenceEl.textContent = n <= 1 ? "you're the first one here — leave a trace"
+                                   : n + " here now, including you";
+}
+await playhtml.init();
+try {
+  if (playhtml.people?.onChange) {
+    playhtml.people.onChange(everyone => showPresence(everyone.length));
+    showPresence(playhtml.people.everyone?.length || 1);
+  } else if (playhtml.presence?.onPresenceChange) {
+    playhtml.presence.onPresenceChange("cursor",
+      presences => showPresence(presences.size));
+    showPresence(playhtml.presence.getPresences().size || 1);
+  } else showPresence(1);
+} catch { showPresence(1); }
+</script>
+</body>
+</html>
