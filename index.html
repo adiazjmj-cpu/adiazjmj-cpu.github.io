@@ -578,6 +578,24 @@
       #wdCurrentEventsBody table{display:block;max-width:100%;overflow-x:auto;font-size:.74rem}
       #wdPaneCurrentEvents.wd-fs,#wdPaneCurrentEvents:fullscreen{height:100%;max-height:100%}
       #wdPaneCurrentEvents.wd-fs .wd-pane-body,#wdPaneCurrentEvents:fullscreen .wd-pane-body{height:auto;min-height:0}
+       /* Bing pane recreated (Bing blocks iframing): daily photo + search, contained */
+       #wdPaneBing .wd-pane-body{display:flex;flex-direction:column;overflow:hidden;min-height:300px}
+       .wd-bing-home{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 18px 34px;background:linear-gradient(160deg,#0b3d5c,#1273a8 55%,#7fc4e8);background-size:cover;background-position:center;text-align:center}
+       .wd-bing-home::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%,rgba(0,0,0,.28));pointer-events:none}
+       .wd-bing-logo{position:relative;color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2rem;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+       .wd-bing-search{position:relative;display:flex;align-items:center;width:min(480px,100%);background:#fff;border-radius:999px;padding:5px 5px 5px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+       .wd-bing-search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:.95rem;color:#1b1b1b;background:transparent}
+       .wd-bing-search button{flex:none;border:0;cursor:pointer;background:#0b6fa4;color:#fff;font:inherit;font-weight:700;font-size:.9rem;border-radius:999px;padding:9px 18px}
+       .wd-bing-search button:hover{background:#095d8a}
+       .wd-bing-caption{position:absolute;left:12px;right:12px;bottom:9px;color:rgba(255,255,255,.92);font-size:.7rem;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+       .wd-bing-caption a{color:#fff}
+       #wdPaneBing.wd-fs .wd-pane-body,#wdPaneBing:fullscreen .wd-pane-body{min-height:0}
+       /* Google Trends: hard containment — fixed height, no page stretch */
+       #wdPaneTrends{height:430px;max-height:430px;min-height:0;overflow:hidden}
+       #wdPaneTrends .wd-pane-body{flex:1 1 auto;height:0;min-height:0;overflow:hidden;overscroll-behavior:contain;position:relative}
+       #wdTrendsFrame{position:absolute;inset:0;width:100%;height:100%;max-width:100%;min-height:0;border:0;display:block}
+       #wdPaneTrends.wd-fs,#wdPaneTrends:fullscreen{height:100%;max-height:100%}
+       #wdPaneTrends.wd-fs .wd-pane-body,#wdPaneTrends:fullscreen .wd-pane-body{height:auto;min-height:0}
       .wd-chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
       .wd-chips .chip-btn{min-height:2.3rem;padding:5px 12px;font-size:.82rem}
       .wd-chips .chip-btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
@@ -1042,7 +1060,7 @@ body.pin-mode{cursor:default}}
                   </div>
                 </div>
                 <div class="wd-pane-body" id="wdTrendsBody">
-                  <iframe id="wdTrendsFrame" title="Google Trends — live search interest" loading="lazy"></iframe>
+                  <iframe id="wdTrendsFrame" title="Google Trends — live search interest" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
                   <div class="wd-fallback" id="wdTrendsFallback" hidden>
                     <p>Google Trends is taking a breather — it's still right here when you want it.</p>
                     <a class="btn btn-primary btn-sm" href="https://trends.google.com/trends/hottrends/visualize?nrow=2&amp;ncol=2" target="_blank" rel="noopener">Visit Google Trends ↗</a>
@@ -1050,24 +1068,23 @@ body.pin-mode{cursor:default}}
                 </div>
               </div>
 
-              <div class="wd-pane" id="wdPaneWiki">
+              <div class="wd-pane" id="wdPaneBing">
                 <div class="wd-pane-bar">
-                  <span class="wd-pane-title">📰 Current events<small>Wikipedia's portal, read here at home</small></span>
+                  <span class="wd-pane-title">Bing<small>Microsoft's homepage, right here</small></span>
                   <div class="wd-pane-tools">
-                    <button type="button" class="chip-btn wd-back" data-pane="wiki" disabled title="Go back a section">← Back</button>
-                    <button type="button" class="chip-btn wd-home" data-pane="wiki" title="Back to today's overview">Home</button>
-                    <button type="button" class="chip-btn wd-expand" data-fs-target="wdPaneWiki" title="Show this pane full screen">⛶ Expand</button>
-                    <a class="chip-btn" href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener" title="Open the portal in a new tab">Open ↗</a>
+                    <button type="button" class="chip-btn wd-home" data-pane="bing" title="Reload Bing">Home</button>
+                    <button type="button" class="chip-btn wd-expand" data-fs-target="wdPaneBing" title="Show this pane full screen">⛶ Expand</button>
+                    <a class="chip-btn" href="https://www.bing.com/" target="_blank" rel="noopener" title="Open Bing in a new tab">Open full ↗</a>
                   </div>
                 </div>
-                <div class="wd-pane-body">
-                  <div class="wd-wiki" id="wdWikiBody">
-                    <div class="wd-chips" id="wdWikiChips"></div>
-                    <div id="wdWikiContent"><p class="wd-count">Loading today's current events…</p></div>
-                    <div class="wd-fallback" id="wdWikiFallback" hidden>
-                      <p>The current-events page is taking a breather — you can read it directly, and it'll be here when you come back.</p>
-                      <a class="btn btn-primary btn-sm" href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Open the portal ↗</a>
-                    </div>
+                <div class="wd-pane-body" id="wdBingBody">
+                  <div class="wd-bing-home" id="wdBingHome">
+                    <div class="wd-bing-logo">Bing</div>
+                    <form class="wd-bing-search" id="wdBingSearch" action="https://www.bing.com/search" method="get" target="_blank" rel="noopener">
+                      <input type="search" name="q" id="wdBingQuery" placeholder="Search the web" aria-label="Search Bing" autocomplete="off">
+                      <button type="submit">Search</button>
+                    </form>
+                    <div class="wd-bing-caption" id="wdBingCaption">Bing's photo of the day</div>
                   </div>
                 </div>
               </div>
@@ -2686,9 +2703,18 @@ body.pin-mode{cursor:default}}
         safe(function(){
           var frame=$("wdTrendsFrame"), fb=$("wdTrendsFallback");
           if(!frame) return;
-          var SRCDOC='<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}</style></head><body>'
-            +'<script src="https://ssl.gstatic.com/trends_nrtr/4116_RC01/embed_loader.js"><\/script>'
-            +'<script>try{if(window.trends&&window.trends.embed&&window.trends.embed.renderExploreWidget){trends.embed.renderExploreWidget("TIMESERIES", {"comparisonItem":[{"keyword":"news","geo":"","time":"now 7-d"},{"keyword":"weather","geo":"","time":"now 7-d"},{"keyword":"health","geo":"","time":"now 7-d"}],"category":0,"property":""}, {"exploreQuery":"date=now%207-d&q=news,weather,health","guestPath":"https://trends.google.com:443/trends/embed/"});}}catch(e){}<\/script>'
+          var SRCDOC='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            +'<style>html,body{margin:0;padding:0;background:#fff;width:100%;height:100%;overflow:hidden}'
+            +'*{box-sizing:border-box;max-width:100%!important}iframe{width:100%!important;height:100%!important;max-width:100%!important;border:0;display:block}'
+            +'div{width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden}</style></head><body><div id="t"></div>'
+            +'<script>(function(){var vs=["4700_RC01","4600_RC01","4500_RC01","4400_RC01"],i=0;'
+            +'function render(){try{if(window.trends&&trends.embed){var o={"exploreQuery":"date=now%207-d&q=news,weather,health","guestPath":"https://trends.google.com:443/trends/embed/"};'
+            +'var cfg={"comparisonItem":[{"keyword":"news","geo":"","time":"now 7-d"},{"keyword":"weather","geo":"","time":"now 7-d"},{"keyword":"health","geo":"","time":"now 7-d"}],"category":0,"property":""};'
+            +'if(trends.embed.renderExploreWidgetTo){trends.embed.renderExploreWidgetTo(document.getElementById("t"),"TIMESERIES",cfg,o);}'
+            +'else if(trends.embed.renderExploreWidget){trends.embed.renderExploreWidget("TIMESERIES",cfg,o);}}}catch(e){}}'
+            +'function next(){if(i>=vs.length){render();return;}var sc=document.createElement("script");'
+            +'sc.src="https://ssl.gstatic.com/trends_nrtr/"+vs[i++]+"/embed_loader.js";'
+            +'sc.onload=function(){if(window.trends&&trends.embed)render();else next();};sc.onerror=next;document.head.appendChild(sc);}next();})();<\/script>'
             +'</body></html>';
           var settled=false;
           function showFallback(){ if(settled) return; settled=true; frame.style.display="none"; if(fb) fb.hidden=false; }
@@ -2710,94 +2736,42 @@ body.pin-mode{cursor:default}}
           });
         });
 
-        /* ---------- Wikipedia Current Events pane: API fetch, native render, real Back/Home ---------- */
+        /* ---------- Bing pane recreated: daily photo + search (Bing blocks iframing) ---------- */
         safe(function(){
-          var content=$("wdWikiContent"), chips=$("wdWikiChips"), fb=$("wdWikiFallback");
-          if(!content) return;
-          var sections=[], history=[], current=-1; /* current: -1 = overview, else section index */
-          function syncBack(){
-            var back=document.querySelector('.wd-back[data-pane="wiki"]');
-            if(back) back.disabled=history.length===0;
+          var home=$("wdBingHome"), cap=$("wdBingCaption"), form=$("wdBingSearch"), q=$("wdBingQuery");
+          if(!home) return;
+          if(form) form.addEventListener("submit", function(e){
+            e.preventDefault();
+            var v=q?q.value.trim():"";
+            window.open(v?("https://www.bing.com/search?q="+encodeURIComponent(v)):"https://www.bing.com/","_blank","noopener");
+          });
+          function apply(url,copyright,link){
+            if(url) home.style.backgroundImage="url('"+url.replace(/'/g,"%27")+"')";
+            if(cap&&copyright){
+              cap.textContent="";
+              if(link){ var a=document.createElement("a"); a.href=link; a.target="_blank"; a.rel="noopener"; a.textContent=copyright; cap.appendChild(a); }
+              else cap.textContent=copyright;
+            }
           }
-          function scrollTop(){
-            var pane=document.querySelector("#wdPaneWiki .wd-pane-body");
-            if(pane) pane.scrollTop=0;
-          }
-          function markChips(active){
-            Array.prototype.forEach.call(chips.querySelectorAll(".chip-btn"), function(c){
-              c.classList.toggle("on", c.getAttribute("data-sec")===String(active));
-            });
-          }
-          function showOverview(){
-            current=-1; history=[];
-            content.innerHTML=sections.slice(0,3).map(function(s){ return s.html; }).join("")||"<p class=\"wd-count\">Nothing to show today — the portal is quiet.</p>";
-            markChips(-1); syncBack(); scrollTop();
-          }
-          function showSection(i){
-            if(i===current) return;
-            history.push(current);
-            current=i;
-            content.innerHTML=sections[i].html;
-            markChips(i); syncBack(); scrollTop();
-          }
-          function goBack(){
-            if(!history.length) return;
-            var prev=history.pop();
-            if(prev===-1){ showOverview(); return; }
-            current=prev;
-            content.innerHTML=sections[prev].html;
-            markChips(prev); syncBack(); scrollTop();
-          }
-          var homeBtn=document.querySelector('.wd-home[data-pane="wiki"]');
-          if(homeBtn) homeBtn.addEventListener("click", showOverview);
-          var backBtn=document.querySelector('.wd-back[data-pane="wiki"]');
-          if(backBtn) backBtn.addEventListener("click", goBack);
-          fetch("https://en.wikipedia.org/w/api.php?action=parse&page=Portal%3ACurrent_events&prop=text&format=json&formatversion=2&origin=*")
-            .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
-            .then(function(d){
-              var html=(d&&d.parse&&d.parse.text)||"";
-              if(!html) throw new Error("empty");
-              var doc=new DOMParser().parseFromString(html,"text/html");
-              var out=doc.querySelector(".mw-parser-output");
-              if(!out) throw new Error("no content");
-              Array.prototype.forEach.call(out.querySelectorAll("script,style,iframe,noscript,.mw-editsection,.noprint,.navbox,.mbox-small,.thumb,.infobox"), function(el){ el.remove(); });
-              Array.prototype.forEach.call(out.querySelectorAll("a[href]"), function(a){
-                var h=a.getAttribute("href")||"";
-                if(h.charAt(0)==="/") a.setAttribute("href","https://en.wikipedia.org"+h);
-                else if(h.charAt(0)==="#") a.setAttribute("href","https://en.wikipedia.org/wiki/Portal:Current_events"+h);
-                a.setAttribute("target","_blank"); a.setAttribute("rel","noopener");
+          function load(){
+            /* Bing's own JSON has no CORS header, so this usually fails in-browser;
+               the mirror below sends Access-Control-Allow-Origin:* and returns the
+               same daily image URL + credit. Gradient stays if both fail. */
+            fetch("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US")
+              .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+              .then(function(d){ var im=d&&d.images&&d.images[0]; if(!im||!im.url) throw new Error("empty");
+                apply("https://www.bing.com"+im.url, im.copyright, im.copyrightlink); })
+              .catch(function(){
+                fetch("https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt=en-US")
+                  .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+                  .then(function(d){ if(!d||!d.url) throw new Error("empty");
+                    apply(d.url, d.copyright, d.copyright_link); })
+                  .catch(function(){ /* keep gradient + caption */ });
               });
-              Array.prototype.forEach.call(out.querySelectorAll("img[src^=\"/\"]"), function(img){ img.setAttribute("src","https://en.wikipedia.org"+img.getAttribute("src")); });
-              var cur=null;
-              Array.prototype.slice.call(out.childNodes).forEach(function(node){
-                if(node.nodeType===1&&node.tagName==="H2"){
-                  cur={title:(node.textContent||"").trim(), html:node.outerHTML};
-                  if(cur.title && cur.title.length<80) sections.push(cur);
-                }else if(cur){
-                  cur.html+=node.outerHTML||node.textContent||"";
-                }
-              });
-              sections=sections.filter(function(s){ return s.html.replace(/<[^>]+>/g,"").trim().length>40; }).slice(0,12);
-              if(!sections.length) throw new Error("no sections");
-              chips.innerHTML="";
-              var today=document.createElement("button");
-              today.type="button"; today.className="chip-btn on"; today.setAttribute("data-sec","-1"); today.textContent="Today";
-              today.addEventListener("click", showOverview);
-              chips.appendChild(today);
-              sections.forEach(function(sec,i){
-                var c=document.createElement("button");
-                c.type="button"; c.className="chip-btn"; c.setAttribute("data-sec",String(i));
-                c.textContent=sec.title.length>34?sec.title.slice(0,33)+"…":sec.title;
-                c.title=sec.title;
-                c.addEventListener("click", function(){ showSection(i); });
-                chips.appendChild(c);
-              });
-              showOverview();
-            })
-            .catch(function(){
-              content.innerHTML="";
-              if(fb) fb.hidden=false;
-            });
+          }
+          load();
+          var homeBtn=document.querySelector('.wd-home[data-pane="bing"]');
+          if(homeBtn) homeBtn.addEventListener("click", function(){ if(q) q.value=""; load(); });
         });
 
         /* ---------- Current events — Wikipedia pane ---------- */
@@ -2899,9 +2873,9 @@ body.pin-mode{cursor:default}}
             {id:"world", sel:"#worldDash", label:"World dashboard", tour:true,
              line:"And here we are — the Earth's pulse. News, weather, quakes, flights and ships, all in one place. I built this bit so you could feel prepared without feeling overwhelmed — the world, at a glance, with the volume turned down.",
              more:"Everything here updates itself — the news, the quakes, the wind. If a pane ever looks tired, there's always a link out to the real thing. Nothing here is a dead end."},
-            {id:"split", sel:"#wdSplit", label:"Trending + current events", tour:true,
-             line:"Two things the world is searching for and talking about, side by side — I put them together because they're a lovely pair. Open either one wide with its Expand button if you'd like it bigger; it comes right back when you close it, I promise.",
-             more:"The left side shows what people are searching for; the right shows what the encyclopedia says is happening today. The Back button on the right walks you through the day's sections one at a time."},
+            {id:"split", sel:"#wdSplit", label:"Trending + Bing", tour:true,
+             line:"What the world is searching for on the left, and Bing's homepage on the right — side by side. Open either one wide with its Expand button if you'd like it bigger; it comes right back when you close it, I promise.",
+             more:"The left side shows what people are searching for; the right is Bing recreated — daily photo and a search box that opens results in a new tab."},
             {id:"quakes", sel:"#wdQuakes", label:"Earthquakes", tour:true,
              line:"The strongest earthquakes of the past day, straight from the US Geological Survey. Most are small and far away — that's normal, and honestly, that's the reassuring part.",
              more:"The list is the five strongest of the past day, and the count line tells you how many there were in total. The map link opens the full US Geological Survey map if you'd like to explore."},
@@ -3445,8 +3419,8 @@ body.pin-mode{cursor:default}}
               line:"Your own dashboard — weather, clock, photo, podcasts and more. Add what you want, remove what you don't, drag them by their handle. Everything here is personal and saved in your browser, never shared."};
             if((m=up("#wdPaneTrends"))) return {el:m,label:"What's trending",
               line:"What the world is searching for right now, live from Google Trends. Expand it wide if you like; it comes right back when you close it."};
-            if((m=up("#wdPaneWiki"))) return {el:m,label:"Current events",
-              line:"Wikipedia's current-events portal, read here at home. The chips walk you through the day's sections one at a time."};
+            if((m=up("#wdPaneBing"))) return {el:m,label:"Bing",
+              line:"Bing, recreated right here — its photo of the day behind a search box. Type and hit Search and your results open in a new tab; Open full takes you to Bing itself."};
             if((m=up("#wdQuakes"))) return {el:m,label:"Earthquakes",
               line:"The strongest earthquakes of the past day, straight from the US Geological Survey. Most are small and far away — that is normal, and honestly, that is the reassuring part."};
             if((m=up("#wdFrameNull"))) return {el:m,label:"Earth breathing",
