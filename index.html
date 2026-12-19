@@ -1092,19 +1092,21 @@ body.pin-mode{cursor:default}}
                 </div>
               </div>
 
-              <div class="wd-pane" id="wdFrameTweeplers">
+              <div class="wd-pane" id="wdPaneCurrentEvents">
                 <div class="wd-pane-bar">
-                  <span class="wd-pane-title">#️⃣ Trending hashtags — global map<small>what the world is talking about, mapped</small></span>
+                  <span class="wd-pane-title">📰 Current events — Wikipedia<small>today's events, from Wikipedia's portal</small></span>
                   <div class="wd-pane-tools">
-                    <button type="button" class="chip-btn wd-expand" data-fs-target="wdFrameTweeplers" title="Show this map full screen">⛶ Expand</button>
-                    <a class="chip-btn" href="https://www.tweeplers.com/map/hashtags/" target="_blank" rel="noopener">Open full ↗</a>
+                    <button type="button" class="chip-btn wd-expand" data-fs-target="wdPaneCurrentEvents" title="Show this pane full screen">⛶ Expand</button>
+                    <a class="chip-btn" href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener" title="Open Wikipedia Current Events in a new tab">Open full ↗</a>
                   </div>
                 </div>
                 <div class="wd-pane-body">
-                  <iframe src="https://www.tweeplers.com/map/hashtags/" title="Trending hashtags global map" loading="lazy" referrerpolicy="no-referrer" data-wd-frame></iframe>
-                  <div class="wd-fallback" hidden data-wd-frame-fallback>
-                    <p>This one is taking a breather — you can open it directly, it's right there.</p>
-                    <a class="btn btn-primary btn-sm" href="https://www.tweeplers.com/map/hashtags/" target="_blank" rel="noopener">Open the hashtag map ↗</a>
+                  <div class="wd-wiki" id="wdCurrentEventsBody">
+                    <div id="wdCurrentEventsContent"><p class="wd-count">Loading today's current events…</p></div>
+                    <div class="wd-fallback" id="wdCurrentEventsFallback" hidden>
+                      <p>The current-events page is taking a breather — you can read it directly on Wikipedia.</p>
+                      <a class="btn btn-primary btn-sm" href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Open Current events — Wikipedia ↗</a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2781,6 +2783,46 @@ body.pin-mode{cursor:default}}
             });
         });
 
+        /* ---------- Current events — Wikipedia pane ---------- */
+        safe(function(){
+          var content=$("wdCurrentEventsContent"), fb=$("wdCurrentEventsFallback");
+          if(!content) return;
+          fetch("https://en.wikipedia.org/w/api.php?action=parse&page=Portal%3ACurrent_events&prop=text&format=json&formatversion=2&origin=*")
+            .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+            .then(function(d){
+              var html=(d&&d.parse&&d.parse.text)||"";
+              if(!html) throw new Error("empty");
+              var doc=new DOMParser().parseFromString(html,"text/html");
+              var out=doc.querySelector(".mw-parser-output");
+              if(!out) throw new Error("no content");
+              Array.prototype.forEach.call(out.querySelectorAll("script,style,iframe,noscript,object,embed,form,input,button,.mw-editsection,.noprint,.navbox,.mbox-small,.thumb,.infobox"), function(el){ el.remove(); });
+              Array.prototype.forEach.call(out.querySelectorAll("*"), function(el){
+                Array.prototype.slice.call(el.attributes||[]).forEach(function(attr){
+                  if(/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+                });
+              });
+              Array.prototype.forEach.call(out.querySelectorAll("a[href]"), function(a){
+                var h=a.getAttribute("href")||"";
+                if(/^javascript:/i.test(h)){ a.removeAttribute("href"); return; }
+                if(h.charAt(0)==="/") a.setAttribute("href","https://en.wikipedia.org"+h);
+                else if(h.charAt(0)==="#") a.setAttribute("href","https://en.wikipedia.org/wiki/Portal:Current_events"+h);
+                a.setAttribute("target","_blank"); a.setAttribute("rel","noopener");
+              });
+              Array.prototype.forEach.call(out.querySelectorAll("img[src]"), function(img){
+                var src=img.getAttribute("src")||"";
+                if(src.indexOf("//")===0) img.setAttribute("src","https:"+src);
+                else if(src.charAt(0)==="/") img.setAttribute("src","https://en.wikipedia.org"+src);
+                img.setAttribute("loading","lazy");
+              });
+              if(!out.textContent.trim()) throw new Error("empty content");
+              content.innerHTML=out.innerHTML;
+            })
+            .catch(function(){
+              content.innerHTML="";
+              if(fb) fb.hidden=false;
+            });
+        });
+
         /* ---------- USGS earthquakes: native panel from the public feed ---------- */
         safe(function(){
           var countEl=$("wdQuakeCount"), listEl=$("wdQuakeList");
@@ -2849,9 +2891,9 @@ body.pin-mode{cursor:default}}
             {id:"earth", sel:"#wdFrameNull", label:"Earth breathing", tour:true,
              line:"My favourite — the planet breathing. Live wind, currents and temperature, all over the globe. This is the one I stare at when I need to remember how big and calm the world is.",
              more:"You can switch it between wind, temperature and currents with the menu in its corner, and drag the globe anywhere. It is the whole planet, live — the closest thing to watching the Earth breathe."},
-            {id:"tags", sel:"#wdFrameTweeplers", label:"Hashtag map", tour:false,
-             line:"What the world is talking about right now, mapped — the hashtags rising in each place.",
-             more:"Each tag is a hashtag, placed where people are using it most. Tap one and you'll see the conversation it belongs to."},
+            {id:"current-events", sel:"#wdPaneCurrentEvents", label:"Current events — Wikipedia", tour:false,
+             line:"Today's current events, straight from Wikipedia's portal — what is happening in the world, gathered in one calm list.",
+             more:"It updates itself from Wikipedia, and every link opens the full article in a new tab. Expand it wide if you'd like to read it bigger."},
             {id:"tv", sel:"#wdFrameFamelack", label:"Global TV", tour:true,
              line:"Live television from everywhere, gathered in one place — for when you'd rather watch the world than read about it. No remote required. I checked.",
              more:"The channels are live streams from broadcasters all over the world. If one is quiet, try another — they come and go with the time of day."},
@@ -3392,8 +3434,8 @@ body.pin-mode{cursor:default}}
               line:"The strongest earthquakes of the past day, straight from the US Geological Survey. Most are small and far away — that is normal, and honestly, that is the reassuring part."};
             if((m=up("#wdFrameNull"))) return {el:m,label:"Earth breathing",
               line:"Live wind, currents and temperature all over the globe — the planet breathing. Drag the globe anywhere; open it full for its own controls."};
-            if((m=up("#wdFrameTweeplers"))) return {el:m,label:"Hashtag map",
-              line:"What the world is talking about right now, mapped — the hashtags rising in each place."};
+            if((m=up("#wdPaneCurrentEvents"))) return {el:m,label:"Current events — Wikipedia",
+              line:"Today's current events from Wikipedia's portal, read here at home. Every link opens the full article in a new tab."};
             if((m=up("#wdFrameFamelack"))) return {el:m,label:"Global TV",
               line:"Live television from everywhere, gathered in one place — for when you'd rather watch the world than read about it."};
             if((m=up(".wd-tiles")) || (m=up(".wd-tiles-head"))) return {el:m,label:"More of the world",
