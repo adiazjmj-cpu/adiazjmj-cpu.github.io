@@ -1060,7 +1060,7 @@ body.pin-mode{cursor:default}}
                   </div>
                 </div>
                 <div class="wd-pane-body" id="wdTrendsBody">
-                  <iframe id="wdTrendsFrame" title="Google Trends — live search interest" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+                  <iframe id="wdTrendsFrame" title="Google Trends — live search interest" src="https://trends.google.com/trends/hottrends/visualize?nrow=5&amp;ncol=3" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
                   <div class="wd-fallback" id="wdTrendsFallback" hidden>
                     <p>Google Trends is taking a breather — it's still right here when you want it.</p>
                     <a class="btn btn-primary btn-sm" href="https://trends.google.com/trends/hottrends/visualize?nrow=2&amp;ncol=2" target="_blank" rel="noopener">Visit Google Trends ↗</a>
@@ -2696,43 +2696,16 @@ body.pin-mode{cursor:default}}
           });
         });
 
-        /* ---------- Google Trends pane: official embed widget, isolated in its own frame ----------
-           Google's embed renders with document.write, which would wipe the whole page if it ran
-           in the main document after load — so it lives inside a srcdoc iframe, where it can only
-           ever write into its own little document. Home re-runs it by resetting the frame. */
+        /* ---------- Google Trends pane: direct hottrends visualize iframe ----------
+           Verified contained in Andy's Safari Work Hub container. Home reloads frame. */
         safe(function(){
           var frame=$("wdTrendsFrame"), fb=$("wdTrendsFallback");
           if(!frame) return;
-          var SRCDOC='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            +'<style>html,body{margin:0;padding:0;background:#fff;width:100%;height:100%;overflow:hidden}'
-            +'*{box-sizing:border-box;max-width:100%!important}iframe{width:100%!important;height:100%!important;max-width:100%!important;border:0;display:block}'
-            +'div{width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden}</style></head><body><div id="t"></div>'
-            +'<script>(function(){var vs=["4700_RC01","4600_RC01","4500_RC01","4400_RC01"],i=0;'
-            +'function render(){try{if(window.trends&&trends.embed){var o={"exploreQuery":"date=now%207-d&q=news,weather,health","guestPath":"https://trends.google.com:443/trends/embed/"};'
-            +'var cfg={"comparisonItem":[{"keyword":"news","geo":"","time":"now 7-d"},{"keyword":"weather","geo":"","time":"now 7-d"},{"keyword":"health","geo":"","time":"now 7-d"}],"category":0,"property":""};'
-            +'if(trends.embed.renderExploreWidgetTo){trends.embed.renderExploreWidgetTo(document.getElementById("t"),"TIMESERIES",cfg,o);}'
-            +'else if(trends.embed.renderExploreWidget){trends.embed.renderExploreWidget("TIMESERIES",cfg,o);}}}catch(e){}}'
-            +'function next(){if(i>=vs.length){render();return;}var sc=document.createElement("script");'
-            +'sc.src="https://ssl.gstatic.com/trends_nrtr/"+vs[i++]+"/embed_loader.js";'
-            +'sc.onload=function(){if(window.trends&&trends.embed)render();else next();};sc.onerror=next;document.head.appendChild(sc);}next();})();<\/script>'
-            +'</body></html>';
-          var settled=false;
-          function showFallback(){ if(settled) return; settled=true; frame.style.display="none"; if(fb) fb.hidden=false; }
-          function checkRendered(){
-            if(settled) return;
-            try{
-              var doc=frame.contentDocument;
-              if(doc && doc.querySelector("iframe")){ settled=true; return; }
-            }catch(e){ /* not ready or unreachable: the timer below will settle it */ }
-            showFallback();
-          }
-          frame.srcdoc=SRCDOC;
-          setTimeout(checkRendered, 9000);
+          var SRC="https://trends.google.com/trends/hottrends/visualize?nrow=5&ncol=3";
           var homeBtn=document.querySelector('.wd-home[data-pane="trends"]');
           if(homeBtn) homeBtn.addEventListener("click", function(){
-            settled=false; if(fb) fb.hidden=true; frame.style.display="";
-            frame.srcdoc=SRCDOC;
-            setTimeout(checkRendered, 9000);
+            if(fb) fb.hidden=true; frame.style.display="";
+            frame.src=SRC;
           });
         });
 
