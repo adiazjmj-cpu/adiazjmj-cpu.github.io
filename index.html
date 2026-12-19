@@ -724,7 +724,8 @@
   background:linear-gradient(180deg,#3b2566 0%,#5b3a8e 45%,#8e5aa8 78%,#c98bb8 100%)}
 body.dusk #skyDusk{opacity:1}
 /* starCanvas comes after #skyDusk in DOM at same z-index, so stars paint on top, unobscured */
-.gutter{position:fixed;top:0;bottom:0;width:max(0px,calc((100vw - 1180px)/2));z-index:2;pointer-events:none}
+html{position:relative} /* containing block so margin gutters span the whole document */
+.gutter{position:absolute;top:0;bottom:0;width:max(0px,calc((100vw - 1180px)/2));z-index:2;pointer-events:none}
 .gutter.left{left:0}.gutter.right{right:0}
 .scribble{position:absolute;width:88px;height:88px;pointer-events:auto;cursor:grab;touch-action:none;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) rotate(var(--tilt,0deg));filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
 .scribble.selected{outline:2px dashed #c96f2e;outline-offset:4px;cursor:grabbing;z-index:5;opacity:1!important}
@@ -3297,7 +3298,7 @@ pad.addEventListener("pointerup", () => drawing = false);
 document.getElementById("padClear").onclick = () => { pen.clearRect(0,0,64,64); drew = false; };
 
 /* Scribble record: {id, src (64x64 PNG data URL), side:"L"|"R",
-   x: 0..1 across that margin, y: 0..1 down the page, tilt: deg}
+   x: 0..1 across that margin, y: 0..1 down the DOCUMENT (pageY/scrollHeight), tilt: deg}
    Position is relative, so it lands in the margin at any window size
    and can never cover the content column. */
 const gutterL = document.getElementById("gutterL");
@@ -3350,8 +3351,8 @@ function renderScribbles({ data }) {
             el.style.setProperty("--dx",dx+"px"); el.style.setProperty("--dy",dy+"px");
             tside = ev.clientX < window.innerWidth/2 ? "L" : "R";
             const g = tside==="L"?gutterL:gutterR, r=g.getBoundingClientRect();
-            tx = Math.min(.85,Math.max(.15,(ev.clientX-r.left)/Math.max(1,r.width)));
-            ty = Math.min(.95,Math.max(.05,ev.clientY/Math.max(1,window.innerHeight))); };
+            tx = Math.min(.9,Math.max(.1,(ev.clientX-r.left)/Math.max(1,r.width)));
+            ty = Math.min(.998,Math.max(.002,(ev.clientY+window.scrollY)/Math.max(1,document.documentElement.scrollHeight))); };
           const onUp = () => { el.removeEventListener("pointermove",onMove); el.removeEventListener("pointerup",onUp);
             el.style.setProperty("--dx","0px"); el.style.setProperty("--dy","0px");
             if (moved) moveScribble(s.id,tside,tx,ty); };
@@ -3391,7 +3392,7 @@ let localScribbles = [];
 function pin(side, x, y) {
   const src = pad.toDataURL("image/png");
   const rec = { id: crypto.randomUUID(), src, side,
-    x: Math.min(.85, Math.max(.15, x)), y: Math.min(.95, Math.max(.05, y)),
+    x: Math.min(.9, Math.max(.1, x)), y: Math.min(.998, Math.max(.002, y)),
     tilt: Math.round((Math.random() * 14 - 7) * 10) / 10 };
   localScribbles = [...localScribbles, rec].slice(-MAX_SCRIBBLES);
   renderScribbles({ data: { scribbles: localScribbles } }); /* optimistic: pin shows instantly */
