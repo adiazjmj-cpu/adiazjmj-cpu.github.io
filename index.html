@@ -3427,7 +3427,7 @@ lamp.addEventListener("click", () => {
 });
 /* ---------- Earth: drag-spin, momentum, shared rotation ---------- */
 const earth = document.getElementById("earth");
-let rot = 0, vel = 12, draggingE = false, lastX = 0, lastT = 0, lastSync = 0;
+let rot = 0, vel = 0, draggingE = false, lastX = 0, lastT = 0, lastSync = 0;
 const earthShared = { setData(fn){ sync.queue?.("earth", fn); } };
 function syncEarth(){ const now = performance.now();
   if (now - lastSync < 400) return; lastSync = now;
@@ -3443,7 +3443,7 @@ earth.addEventListener("pointerup", () => { draggingE = false; syncEarth(); });
 let prevFrame = performance.now(), tickAcc = 0;
 (function spin(now){ const dt = Math.min(.05, (now - prevFrame) / 1000); prevFrame = now;
   if (!draggingE) { rot += vel * dt; vel *= Math.pow(.35, dt); /* friction */
-    if (Math.abs(vel) < 6) vel = 6; /* gentle idle rotation, never dead */
+    if (Math.abs(vel) < 6) vel = 0; /* at rest: no auto-rotation, user input only (Andy) */
     tickAcc += Math.abs(vel) * dt;
     if (tickAcc > 45) { tickAcc = 0;
       if (navigator.vibrate && Math.abs(vel) > 120) navigator.vibrate(3); } }
