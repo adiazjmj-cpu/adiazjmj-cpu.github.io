@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Border Line — Dynamic Music Visualizer</title>
+<meta name="description" content="Border Line turns the edge of your Mac screen into a living frame of light, colored by the album art playing in Apple Music.">
+<style>
+  :root{
+    --bg:#07080c; --ink:#f5f6fa; --muted:#a7adbd; --card:#10121a;
+    --line:rgba(255,255,255,.09);
+    --a:#ff5d8f; --b:#ffb35c; --c:#4dd6c1; --d:#6a8dff; --e:#c86bff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,system-ui,"SF Pro Display",sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  /* living border */
+  .frame{position:fixed;inset:10px;border-radius:28px;pointer-events:none;z-index:50;
+    border:2px solid transparent;
+    background:linear-gradient(var(--bg),var(--bg)) padding-box,
+      conic-gradient(from var(--spin,0deg),var(--a),var(--b),var(--c),var(--d),var(--e),var(--a)) border-box;
+    opacity:.9;filter:drop-shadow(0 0 14px rgba(200,107,255,.35));
+    animation:spin 14s linear infinite,breathe 3.2s ease-in-out infinite}
+  @property --spin{syntax:"<angle>";initial-value:0deg;inherits:false}
+  @keyframes spin{to{--spin:-360deg}}
+  @keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.frame{animation:none}}
+  .wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+  header{display:flex;justify-content:space-between;align-items:center;padding:2rem 0 0}
+  .brand{display:flex;align-items:center;gap:.7rem;font-weight:700;letter-spacing:-.02em}
+  .squiggle{width:34px;height:34px;border-radius:11px;position:relative;flex:none;
+    background:conic-gradient(from 210deg,var(--a),var(--b),var(--c),var(--d),var(--e),var(--a));
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+  nav{display:flex;gap:1.6rem;font-size:.95rem;color:var(--muted)}
+  nav a{text-decoration:none} nav a:hover{color:var(--ink)}
+  .hero{text-align:center;padding:7rem 0 5rem}
+  .eyebrow{color:var(--muted);letter-spacing:.22em;text-transform:uppercase;font-size:.78rem;font-weight:600}
+  h1{font-size:clamp(3.4rem,9vw,6.5rem);line-height:.98;letter-spacing:-.045em;margin:1.2rem 0 1rem;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--d),var(--e));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(1.15rem,2.4vw,1.45rem);color:var(--muted);max-width:38rem;margin:0 auto;line-height:1.55}
+  .cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.6rem}
+  .btn{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 1.7rem;border-radius:999px;
+    text-decoration:none;font-weight:650;font-size:1rem;border:1px solid var(--line)}
+  .btn.primary{background:var(--ink);color:#0a0b10;border-color:transparent}
+  .btn.primary[aria-disabled="true"]{opacity:.85;cursor:default}
+  .btn.ghost{color:var(--ink);background:rgba(255,255,255,.04)}
+  .btn.ghost:hover{background:rgba(255,255,255,.09)}
+  .soon{margin-top:1rem;color:var(--muted);font-size:.9rem}
+  /* mock screen */
+  .screen{margin:4.5rem auto 0;max-width:56rem;aspect-ratio:16/10;border-radius:22px;position:relative;
+    background:radial-gradient(120% 140% at 20% 0%,#232842 0%,#0d0f18 55%,#08090f 100%);
+    border:1px solid var(--line);overflow:hidden;
+    box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.02)}
+  .screen::before{content:"";position:absolute;inset:0;border-radius:22px;padding:3px;
+    background:conic-gradient(from var(--spin,0deg),var(--a),var(--b),var(--c),var(--d),var(--e),var(--a));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    animation:spin 14s linear infinite;filter:drop-shadow(0 0 18px rgba(106,141,255,.45))}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:24px;
+    background:#000;border-radius:0 0 14px 14px}
+  .art{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);width:34%;aspect-ratio:1;
+    border-radius:18px;background:linear-gradient(140deg,var(--a),var(--e) 55%,var(--d));
+    box-shadow:0 30px 80px rgba(200,107,255,.35)}
+  .track{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:var(--muted);font-size:.95rem}
+  .track strong{color:var(--ink);display:block;font-size:1.05rem;margin-bottom:.2rem}
+  section{padding:5.5rem 0 0}
+  h2{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.035em;margin:0 0 .8rem;font-weight:800}
+  .sub{color:var(--muted);font-size:1.12rem;line-height:1.6;max-width:40rem;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:2.6rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.7rem}
+  .card h3{margin:0 0 .55rem;font-size:1.12rem;letter-spacing:-.015em}
+  .card p{margin:0;color:var(--muted);line-height:1.6;font-size:.99rem}
+  .styles{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:.55rem 1.1rem;color:var(--muted);font-size:.95rem;background:rgba(255,255,255,.03)}
+  .privacy{text-align:center;padding:6rem 0 1rem}
+  .privacy p.big{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:750;letter-spacing:-.03em;line-height:1.25;max-width:44rem;margin:0 auto}
+  .privacy p.small{color:var(--muted);line-height:1.65;max-width:38rem;margin:1.4rem auto 0}
+  footer{margin-top:6rem;border-top:1px solid var(--line);padding:2.4rem 0 3.4rem;
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+  footer .links{display:flex;gap:1.6rem;flex-wrap:wrap}
+  footer a{text-decoration:none} footer a:hover{color:var(--ink)}
+  @media (max-width:640px){.hero{padding:4.5rem 0 3rem}nav{gap:1.1rem}.frame{inset:6px;border-radius:20px}}
+</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="squiggle" aria-hidden="true"></span>Border Line</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <p class="eyebrow">Dynamic Music Visualizer for Mac</p>
+      <h1>Your screen,<br><span class="grad">in the colors<br>of the song.</span></h1>
+      <p class="lede">Border Line turns the edge of your Mac screen into a living frame of light, colored by the album art playing in Apple Music — breathing with the music, pausing when it pauses.</p>
+      <div class="cta">
+        <!-- App Store link goes here when Border Line is live:
+             replace href="#" with the apps.apple.com URL and remove aria-disabled. -->
+        <a class="btn primary" href="#" aria-disabled="true" title="Coming soon to the Mac App Store">
+          <svg width="17" height="17" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          Coming soon to the Mac App Store
+        </a>
+        <a class="btn ghost" href="support.html">Support</a>
+      </div>
+      <p class="soon">Free · Requires macOS 14.4 or later and Apple Music</p>
+
+      <div class="screen" role="img" aria-label="A Mac screen framed by a glowing border in album-art colors, wrapping around the camera notch">
+        <div class="notch"></div>
+        <div class="art"></div>
+        <div class="track"><strong>Now Playing</strong>Apple Music</div>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2>It listens. It glows.<br>It never gets in the way.</h2>
+      <p class="sub">Play a song and the border wakes up in that album's colors, undulating like a slow sine wave, colors drifting counterclockwise around your screen.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Album-art colors</h3>
+          <p>Every track repaints the frame. The glow takes its palette from the artwork of whatever is playing in Apple Music.</p>
+        </div>
+        <div class="card">
+          <h3>Breathes with the music</h3>
+          <p>Swelling when the song swells, settling when it quiets, freezing faint when you pause. Its speed follows the song's tempo.</p>
+        </div>
+        <div class="card">
+          <h3>Volume-aware</h3>
+          <p>Thickness and intensity follow your output volume. Turn it down and the glow thins; mute, and it disappears.</p>
+        </div>
+        <div class="card">
+          <h3>Wraps the notch</h3>
+          <p>On notch MacBooks the glow wraps around the camera housing — and around apps that expand from the top center of the screen, relaxing as they close.</p>
+        </div>
+        <div class="card">
+          <h3>Click-through, always</h3>
+          <p>Clicks pass straight through. It never interrupts your work, your browsing, or your fullscreen video.</p>
+        </div>
+        <div class="card">
+          <h3>One married line</h3>
+          <p>Many lines of light, married gradually into a single smooth object — complexity you feel, not seams you see.</p>
+        </div>
+      </div>
+
+      <div class="styles" aria-label="Visualizer styles">
+        <span class="chip">Sine Wave</span>
+        <span class="chip">Bars / EQ</span>
+        <span class="chip">Plasma</span>
+        <span class="chip">Particles</span>
+        <span class="chip">Kaleidoscope</span>
+        <span class="chip">Ribbon</span>
+        <span class="chip">Pulse Rings</span>
+      </div>
+      <p class="sub" style="margin-top:1.2rem">Seven visualizer styles inspired by the classic media-player visualizers, switchable any time from the menu bar.</p>
+    </section>
+
+    <section class="privacy">
+      <p class="big">Complete and total privacy.<br>Nothing passes hands.<br>Everything stays on your Mac.</p>
+      <p class="small">Border Line reads the current track's artwork to pick its colors and measures the music's loudness to breathe with it — locally, in memory, discarded instantly. No account, no server, no analytics, and no network access at all.</p>
+      <div class="cta">
+        <a class="btn ghost" href="privacy.html">Privacy Policy</a>
+        <a class="btn ghost" href="support.html">Support</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Border Line is free.</div>
+    <div class="links">
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html">Support</a>
+      <a href="https://ko-fi.com/andresdiaz420">ko-fi.com/andresdiaz420</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
