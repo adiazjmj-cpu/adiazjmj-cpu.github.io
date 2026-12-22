@@ -23,10 +23,9 @@
     background:linear-gradient(var(--bg),var(--bg)) padding-box,
       conic-gradient(from var(--spin,0deg),var(--a),var(--b),var(--c),var(--d),var(--e),var(--a)) border-box;
     opacity:.9;filter:drop-shadow(0 0 14px rgba(200,107,255,.35));
-    animation:spin 14s linear infinite,breathe 3.2s ease-in-out infinite}
+    animation:spin 14s linear infinite}
   @property --spin{syntax:"<angle>";initial-value:0deg;inherits:false}
   @keyframes spin{to{--spin:-360deg}}
-  @keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
   @media (prefers-reduced-motion:reduce){.frame{animation:none}}
   .wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
   header{display:flex;justify-content:space-between;align-items:center;padding:2rem 0 0}
