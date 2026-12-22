@@ -490,6 +490,7 @@
       .da-git{background:linear-gradient(180deg,#cbd5e1,#64748b 48%,#1e293b)}
       .da-support{background:linear-gradient(180deg,#fda4af,#fb7185 48%,#be123c)}
       .da-earth{background:linear-gradient(180deg,#7dd3fc,#0284c7 48%,#075985)}
+      .da-border{background:linear-gradient(145deg,#ff5d8f,#c86bff 52%,#6a8dff)}
       #dockTip{position:fixed;z-index:9991;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .16s,transform .16s;
         padding:6px 13px;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--ink);white-space:nowrap;
         background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45));
@@ -867,6 +868,7 @@ body.pin-mode{cursor:default}}
           <a href="https://dermatologynotesjpg.blogspot.com" target="_blank" rel="noopener">Dermatology Notes ↗</a>
           <a href="https://github.com/adiazjmj-cpu" target="_blank" rel="noopener">GitHub ↗</a>
           <a href="portable-suite.html">Portable Suite</a>
+          <a href="border-line/">▢∟ Border Line</a>
           <a href="support.html" class="nav-support">MedQA Anki Support →</a>
         </nav>
       </div>
@@ -1260,6 +1262,7 @@ body.pin-mode{cursor:default}}
             </div>
             <a class="btn btn-ghost" href="https://polishjewels.blogspot.com" target="_blank" rel="noopener">Pearl Necklace ↗</a>
             <a class="btn btn-ghost" href="https://dermatologynotesjpg.blogspot.com" target="_blank" rel="noopener">Dermatology Notes ↗</a>
+            <a class="btn btn-ghost" href="border-line/">▢∟ Border Line</a>
             <a class="btn btn-ghost" href="https://github.com/adiazjmj-cpu" target="_blank" rel="noopener">GitHub ↗</a>
             <a class="btn btn-primary" href="mailto:adiazjmj@gmail.com">Email Andy</a>
           </section>
@@ -1292,6 +1295,7 @@ body.pin-mode{cursor:default}}
           <a href="index.html">Dashboard</a>
           <a href="support.html">MedQA Support</a>
           <a href="portable-suite.html">Portable Suite</a>
+          <a href="border-line/">▢∟ Border Line</a>
           <a href="https://polishjewels.blogspot.com" target="_blank" rel="noopener">Pearl Necklace ↗</a>
           <a href="https://dermatologynotesjpg.blogspot.com" target="_blank" rel="noopener">Dermatology Notes ↗</a>
           <a href="https://github.com/adiazjmj-cpu" target="_blank" rel="noopener">GitHub ↗</a>
@@ -1311,6 +1315,7 @@ body.pin-mode{cursor:default}}
         var DEFAULT_LINKS=[
           {label:"(Clinical) Pearl Necklace",url:"https://polishjewels.blogspot.com"},
           {label:"Dermatology Notes",url:"https://dermatologynotesjpg.blogspot.com"},
+          {label:"▢∟ Border Line",url:"border-line/"},
           {label:"GitHub — Andy",url:"https://github.com/adiazjmj-cpu"},
           {label:"MedQA Anki Support",url:"support.html"},
           {label:"Google",url:"https://www.google.com"},
@@ -2307,6 +2312,10 @@ body.pin-mode{cursor:default}}
         </a>
         <a class="dock-app da-earth" href="earth-fidget/" data-label="Earth Fidget" aria-label="Earth Fidget app page">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+          <span class="dot"></span>
+        </a>
+        <a class="dock-app da-border" href="border-line/" data-label="Border Line" aria-label="Border Line Visualizer page">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="12" height="12" rx="4"/><path d="M10 10v8.5h8.5"/></svg>
           <span class="dot"></span>
         </a>
         <span class="dock-sep" aria-hidden="true"></span>
