@@ -24,7 +24,11 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask-composite:exclude;
     opacity:1;filter:drop-shadow(0 0 14px rgba(200,107,255,.35));
-    animation:spin 14s linear infinite}
+    animation:spin 14s linear infinite;transition:opacity .45s ease}
+  #frameCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:51;
+    opacity:0;transition:opacity .45s ease}
+  body.previewing .frame{opacity:0}
+  body.previewing #frameCanvas{opacity:1}
   @property --spin{syntax:"<angle>";initial-value:0deg;inherits:false}
   @keyframes spin{to{--spin:-360deg}}
   @media (prefers-reduced-motion:reduce){.frame{animation:none}}
@@ -57,8 +61,13 @@
     background:conic-gradient(from var(--spin,0deg),var(--a),var(--b),var(--c),var(--d),var(--e),var(--a));
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask-composite:exclude;
-    animation:spin 14s linear infinite;filter:drop-shadow(0 0 18px rgba(106,141,255,.45))}
-  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:24px;
+    animation:spin 14s linear infinite;filter:drop-shadow(0 0 18px rgba(106,141,255,.45));
+    transition:opacity .45s ease}
+  body.previewing .screen::before{opacity:0}
+  #screenCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;
+    opacity:0;transition:opacity .45s ease}
+  body.previewing #screenCanvas{opacity:1}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:24px;z-index:3;
     background:#000;border-radius:0 0 14px 14px}
   .art{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);width:34%;aspect-ratio:1;
     border-radius:18px;background:linear-gradient(140deg,var(--a),var(--e) 55%,var(--d));
@@ -68,12 +77,50 @@
   section{padding:5.5rem 0 0}
   h2{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.035em;margin:0 0 .8rem;font-weight:800}
   .sub{color:var(--muted);font-size:1.12rem;line-height:1.6;max-width:40rem;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:2.6rem}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.7rem}
-  .card h3{margin:0 0 .55rem;font-size:1.12rem;letter-spacing:-.015em}
-  .card p{margin:0;color:var(--muted);line-height:1.6;font-size:.99rem}
-  .styles{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
-  .chip{border:1px solid var(--line);border-radius:999px;padding:.55rem 1.1rem;color:var(--muted);font-size:.95rem;background:rgba(255,255,255,.03)}
+  /* Cover Flow: Andy's exact spec, adapted to feature cards.
+     190x190 covers, 244px stage, perspective 900px, 118px/step,
+     translateZ -120/step, rotateY -52deg/step, scale .88 off-centre,
+     opacity 1 -> .75 -> .4, only |o|<=2, 380ms snap, reflection
+     48px at 35% fading out, floor glow, text below the flow. */
+  .coverflow{margin-top:2.8rem;background:#0B0B13;border-radius:18px;
+    padding:1.6rem 0 1.8rem;border:1px solid rgba(255,255,255,.06)}
+  .cf-stage{position:relative;height:244px;perspective:900px;overflow:hidden;
+    outline:none;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+  .cf-stage.dragging{cursor:grabbing}
+  .cf-stage:focus-visible{outline:2px solid var(--d);outline-offset:6px;border-radius:6px}
+  .cf-floor{position:absolute;bottom:4px;left:50%;width:280px;height:70px;
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(42,75,255,.12),transparent 70%)}
+  .cf-track{position:absolute;inset:0;transform-style:preserve-3d}
+  .cf-item{position:absolute;left:50%;top:0;width:190px;margin-left:-95px;
+    transform-style:preserve-3d;will-change:transform}
+  .card{width:190px;height:190px;border-radius:14px;position:relative;overflow:hidden;
+    border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    display:grid;place-items:center}
+  .card .glyph{width:84px;height:84px;color:rgba(255,255,255,.92);
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+  .reflect{margin-top:4px;height:48px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),transparent);
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),transparent)}
+  .reflect .card{transform:scaleY(-1)}
+  .cf-caption{text-align:center;padding:0 1.5rem;min-height:5.2rem}
+  .cf-caption h3{margin:0;font-size:22px;font-weight:600;color:#F5F5F7;line-height:1.2;
+    letter-spacing:-.01em}
+  .cf-caption p{margin:2px auto 0;font-size:14px;color:#9A9AA5;line-height:1.55;
+    max-width:32rem}
+  .chip:focus-visible{outline:2px solid var(--d);outline-offset:3px}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap}
+  .hint{color:var(--muted);font-size:.95rem;margin:3.2rem 0 0}
+  .styles{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:.55rem 1.1rem;
+    color:var(--muted);font-size:.95rem;background:rgba(255,255,255,.03);
+    font-family:inherit;cursor:pointer;transition:color .25s ease,background .25s ease,
+    border-color .25s ease,box-shadow .25s ease}
+  .chip:hover{color:var(--ink);border-color:rgba(255,255,255,.32)}
+  .chip.on{color:#0a0b10;background:var(--ink);border-color:transparent;font-weight:650;
+    box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 22px rgba(200,107,255,.45)}
   .privacy{text-align:center;padding:6rem 0 1rem}
   .privacy p.big{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:750;letter-spacing:-.03em;line-height:1.25;max-width:44rem;margin:0 auto}
   .privacy p.small{color:var(--muted);line-height:1.65;max-width:38rem;margin:1.4rem auto 0}
@@ -81,11 +128,13 @@
     display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
   footer .links{display:flex;gap:1.6rem;flex-wrap:wrap}
   footer a{text-decoration:none} footer a:hover{color:var(--ink)}
-  @media (max-width:640px){.hero{padding:4.5rem 0 3rem}nav{gap:1.1rem}.frame{inset:6px;border-radius:20px}}
+  @media (max-width:640px){.hero{padding:4.5rem 0 3rem}nav{gap:1.1rem}.frame{inset:6px;border-radius:20px}
+    .cf-caption{padding:0 1rem}}
 </style>
 </head>
 <body>
 <div class="frame" aria-hidden="true"></div>
+<canvas id="frameCanvas" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <div class="brand"><img class="app-icon" src="data:image/png;base64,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" alt="" width="38" height="38">Border Line</div>
@@ -112,7 +161,8 @@
       </div>
       <p class="soon">Free · Requires macOS 14.4 or later and Apple Music</p>
 
-      <div class="screen" role="img" aria-label="A Mac screen framed by a glowing border in album-art colors, wrapping around the camera notch">
+      <div class="screen" id="screenMock" role="img" aria-label="A Mac screen framed by a glowing border in album-art colors, wrapping around the camera notch">
+        <canvas id="screenCanvas" aria-hidden="true"></canvas>
         <div class="notch"></div>
         <div class="art"></div>
         <div class="track"><strong>Now Playing</strong>Apple Music</div>
@@ -122,41 +172,58 @@
     <section id="features">
       <h2>What it does</h2>
       <p class="sub">Play a song and the border takes that album's colors. The line moves in a slow wave, and the colors travel counterclockwise.</p>
-      <div class="grid">
-        <div class="card">
-          <h3>Album-art colors</h3>
-          <p>Each new song changes the colors. They come from the album artwork in Apple Music.</p>
+      <div class="coverflow">
+        <div class="cf-stage" id="cfStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Features">
+          <div class="cf-floor" aria-hidden="true"></div>
+          <div class="cf-track" id="cfTrack">
+          <div class="cf-item" data-title="Album-art colors" data-desc="Each new song changes the colors. They come from the album artwork in Apple Music.">
+            <div class="card" style="--c1:#3A0E18;--c2:#1A1A2E">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="11"/><circle cx="34" cy="18" r="11"/><circle cx="26" cy="32" r="11"/></svg>
+            </div>
+          </div>
+          <div class="cf-item" data-title="Moves with the music" data-desc="Louder parts make it stronger. Quiet parts make it fainter. Pause the song and it stops. The speed follows the tempo.">
+            <div class="card" style="--c1:#1B0B2E;--c2:#9333EA">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 26c6-14 11-14 16 0s10 14 16 0 9-12 14-4"/></svg>
+            </div>
+          </div>
+          <div class="cf-item" data-title="Volume-aware" data-desc="The line gets thinner as you turn the volume down. Mute the sound and it goes away.">
+            <div class="card" style="--c1:#201410;--c2:#B4552D">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38V26M18 38V18M28 38V10M38 38V22M47 38V30"/></svg>
+            </div>
+          </div>
+          <div class="cf-item" data-title="Wraps the notch" data-desc="On a MacBook with a notch, the line goes around the camera. It also goes around the volume popup and other things that open at the top center of the screen.">
+            <div class="card" style="--c1:#0B1026;--c2:#DC2626">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 44V12a6 6 0 0 1 6-6h4v8a6 6 0 0 0 6 6h8a6 6 0 0 0 6-6V6h4a6 6 0 0 1 6 6v32"/></svg>
+            </div>
+          </div>
+          <div class="cf-item" data-title="Clicks pass through" data-desc="The line never blocks a click. You can work, browse, and watch video as usual.">
+            <div class="card" style="--c1:#0D1B2A;--c2:#4A7FA5">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l24 18-13 2-5 12z"/><path d="M4 44h44"/></svg>
+            </div>
+          </div>
+          <div class="cf-item" data-title="One smooth line" data-desc="It is made of many lines blended together, so it looks like one smooth edge instead of separate stripes.">
+            <div class="card" style="--c1:#1E0A1C;--c2:#A62B5E">
+              <svg class="glyph" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 30c9-16 17-16 23-4s14 12 23-6"/></svg>
+            </div>
+          </div>
+          </div>
         </div>
-        <div class="card">
-          <h3>Moves with the music</h3>
-          <p>Louder parts make it stronger. Quiet parts make it fainter. Pause the song and it stops. The speed follows the tempo.</p>
+        <div class="cf-caption">
+          <h3 id="cfTitle"></h3>
+          <p id="cfDesc"></p>
         </div>
-        <div class="card">
-          <h3>Volume-aware</h3>
-          <p>The line gets thinner as you turn the volume down. Mute the sound and it goes away.</p>
-        </div>
-        <div class="card">
-          <h3>Wraps the notch</h3>
-          <p>On a MacBook with a notch, the line goes around the camera. It also goes around the volume popup and other things that open at the top center of the screen.</p>
-        </div>
-        <div class="card">
-          <h3>Clicks pass through</h3>
-          <p>The line never blocks a click. You can work, browse, and watch video as usual.</p>
-        </div>
-        <div class="card">
-          <h3>One smooth line</h3>
-          <p>It is made of many lines blended together, so it looks like one smooth edge instead of separate stripes.</p>
-        </div>
+        <p class="visually-hidden" id="cfLive" aria-live="polite"></p>
       </div>
 
-      <div class="styles" aria-label="Visualizer styles">
-        <span class="chip">Sine Wave</span>
-        <span class="chip">Bars / EQ</span>
-        <span class="chip">Plasma</span>
-        <span class="chip">Particles</span>
-        <span class="chip">Kaleidoscope</span>
-        <span class="chip">Electric</span>
-        <span class="chip">Pulse Rings</span>
+      <p class="hint">Press a style to preview it.</p>
+      <div class="styles" role="group" aria-label="Visualizer styles">
+        <button class="chip" type="button" data-style="sine" aria-pressed="false">Sine Wave</button>
+        <button class="chip" type="button" data-style="bars" aria-pressed="false">Equalizer Bars</button>
+        <button class="chip" type="button" data-style="plasma" aria-pressed="false">Plasma</button>
+        <button class="chip" type="button" data-style="particles" aria-pressed="false">Particles</button>
+        <button class="chip" type="button" data-style="kaleidoscope" aria-pressed="false">Kaleidoscope</button>
+        <button class="chip" type="button" data-style="electric" aria-pressed="false">Electric</button>
+        <button class="chip" type="button" data-style="pulse" aria-pressed="false">Pulse Rings</button>
       </div>
       <p class="sub" style="margin-top:1.2rem">Seven styles, based on the old media-player visualizers. Change them from the menu bar.</p>
     </section>
@@ -180,5 +247,728 @@
     </div>
   </footer>
 </div>
+<script>
+(function(){
+'use strict';
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= Cover Flow =================
+   Andy's exact spec adapted to feature cards: 190px covers,
+   118px per step, translateZ -120/step, rotateY -52deg/step,
+   scale .88 off-centre, opacity 1 -> .75 -> .4 interpolated,
+   only |o| <= 2 rendered, 380ms cubic-bezier(0.22,1,0.36,1) snap,
+   no transition while dragging, pointer drag/tap only (no wheel,
+   no momentum), drag > 12px suppresses the click, clamped ends,
+   starts centred on index 0. Selected feature text sits below
+   the flow; covers themselves carry no text, like album artwork. */
+var stage = document.getElementById('cfStage');
+var track = document.getElementById('cfTrack');
+if (stage && track) {
+  var items = Array.prototype.slice.call(track.children);
+  var titles = items.map(function(it){ return it.getAttribute('data-title') || ''; });
+  items.forEach(function(it, i){
+    it.setAttribute('role','group');
+    it.setAttribute('aria-roledescription','slide');
+    it.setAttribute('aria-label', (i+1) + ' of ' + items.length + ': ' + titles[i]);
+    var card = it.querySelector('.card');
+    if (card) {
+      var refl = document.createElement('div');
+      refl.className = 'reflect';
+      refl.setAttribute('aria-hidden','true');
+      var clone = card.cloneNode(true);
+      clone.removeAttribute('id');
+      refl.appendChild(clone);
+      it.appendChild(refl);
+    }
+  });
+  var live = document.getElementById('cfLive');
+  var capTitle = document.getElementById('cfTitle');
+  var capDesc = document.getElementById('cfDesc');
+  var pos = 0, dragging = false, dragMoved = 0;
+  function render(){
+    items.forEach(function(it, i){
+      var o = i - pos, a = Math.abs(o);
+      if (a > 2) { it.style.display = 'none'; return; }
+      it.style.display = '';
+      var opacity = a >= 2 ? 0.4 : a <= 1 ? 1 - a * 0.25 : 0.75 - (a - 1) * 0.35;
+      var scale = a === 0 ? 1 : 0.88;
+      it.style.transform = 'translateX(' + (o * 118) + 'px)' +
+        ' translateZ(' + (-a * 120) + 'px)' +
+        ' rotateY(' + (o * -52) + 'deg) scale(' + scale + ')';
+      it.style.zIndex = String(Math.round(100 - a * 10));
+      it.style.opacity = String(opacity);
+      it.style.transition = dragging || reduced ? 'none' :
+        'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+    });
+    var cur = Math.max(0, Math.min(items.length - 1, Math.round(pos)));
+    if (capTitle && capTitle.textContent !== titles[cur]) {
+      capTitle.textContent = titles[cur];
+      if (capDesc) capDesc.textContent = items[cur].getAttribute('data-desc') || '';
+    }
+    if (live && live.textContent !== titles[cur]) live.textContent = titles[cur];
+  }
+  function centre(idx){
+    pos = Math.max(0, Math.min(items.length - 1, idx));
+    render();
+  }
+  stage.addEventListener('keydown', function(ev){
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); centre(Math.round(pos) - 1); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); centre(Math.round(pos) + 1); }
+    else if (ev.key === 'Home') { ev.preventDefault(); centre(0); }
+    else if (ev.key === 'End') { ev.preventDefault(); centre(items.length - 1); }
+  });
+  var dragStartX = 0, dragIndex = 0, suppressClick = false;
+  stage.addEventListener('pointerdown', function(ev){
+    dragging = true; dragMoved = 0; dragStartX = ev.clientX;
+    dragIndex = Math.round(pos);
+    stage.setPointerCapture(ev.pointerId);
+    stage.classList.add('dragging'); render();
+  });
+  stage.addEventListener('pointermove', function(ev){
+    if (!dragging) return;
+    var dx = ev.clientX - dragStartX;
+    dragMoved = Math.max(dragMoved, Math.abs(dx));
+    pos = dragIndex - dx / 118;
+    render();
+  });
+  stage.addEventListener('pointerup', function(){
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('dragging');
+    if (dragMoved > 12) suppressClick = true;
+    centre(Math.round(pos));
+  });
+  stage.addEventListener('pointercancel', function(){
+    dragging = false; stage.classList.remove('dragging'); centre(dragIndex);
+  });
+  items.forEach(function(it, i){
+    it.addEventListener('click', function(){
+      if (suppressClick) { suppressClick = false; return; }
+      if (i !== Math.round(pos)) centre(i);
+    });
+  });
+  render();
+}
+
+/* ================= Style preview =================
+   Ported from the app's drawing code (border-glow/main.swift):
+   same perimeter order (counterclockwise), waves, layers, teeth,
+   conveyor, rings, simulated energy and EQ bands. Sizes scale with
+   the preview width so the proportions match the full-screen app. */
+var PALETTE = [[255,93,143],[255,179,92],[77,214,193],[106,141,255],[200,107,255]];
+var LUT = [];
+for (var li = 0; li < 256; li++) {
+  var lp = li / 256 * PALETTE.length, li0 = Math.floor(lp) % PALETTE.length,
+      li1 = (li0 + 1) % PALETTE.length, lf = lp - Math.floor(lp);
+  LUT.push([0,1,2].map(function(c){
+    return Math.round(PALETTE[li0][c] + (PALETTE[li1][c] - PALETTE[li0][c]) * lf);
+  }).join(','));
+}
+function colorAt(f, alpha){
+  var x = f - Math.floor(f);
+  return 'rgba(' + LUT[Math.min(255, Math.floor(x * 256))] + ',' + Math.max(0, Math.min(1, alpha)).toFixed(3) + ')';
+}
+function hash01(a, b){
+  var x = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  x = x ^ (x >>> 16);
+  return ((x >>> 0) % 10000) / 10000;
+}
+var TAU = Math.PI * 2;
+var sim = {
+  phase: 0, phaseVel: 1, conveyor: 0, energy: 0.6, beat: 0, onsetSeed: 0,
+  bands: new Array(24).fill(0.4), vocal: 0.5, rings: [], ringVel: 0.3,
+  speedScale: 1, bpm: 120, lastBeat: 0, lastRing: 0, basePulse: 0.8, pulse: 0.8
+};
+function bandAt(frac){
+  var tri = Math.abs(((frac * 2) % 2 + 2) % 2 - 1);
+  var p = (1 - tri) * (sim.bands.length - 1);
+  var i = Math.max(0, Math.min(sim.bands.length - 2, Math.floor(p))), f = p - i;
+  return sim.bands[i] * (1 - f) + sim.bands[i + 1] * f;
+}
+function frameK(k, dt){ return 1 - Math.pow(1 - k, dt * 60); }
+function updateSim(dt, nowMs){
+  var t = sim.phase;
+  sim.energy = 0.55 + 0.45 * Math.abs(Math.sin(t * 2.2)) * (0.7 + 0.3 * Math.sin(t * 5.7));
+  sim.bpm = 118 + 14 * Math.sin(nowMs * 0.00007) + 6 * Math.sin(nowMs * 0.00023);
+  var targetSpeed = Math.max(0.6, Math.min(2.2, sim.bpm / 120));
+  sim.speedScale += (targetSpeed - sim.speedScale) * frameK(0.04, dt);
+  var beatMs = 60000 / sim.bpm;
+  if (nowMs - sim.lastBeat >= beatMs) {
+    sim.lastBeat = nowMs; sim.beat = 1; sim.onsetSeed++;
+    sim.rings.push({ age: 0, strength: 0.6 + 0.4 * sim.energy });
+    sim.lastRing = nowMs;
+  } else if (nowMs - sim.lastRing > beatMs) {
+    sim.rings.push({ age: 0, strength: 0.35 }); sim.lastRing = nowMs;
+  }
+  sim.beat *= Math.pow(0.88, dt * 60);
+  var targetPV = Math.max(0.38, (0.3 + 1.15 * sim.energy + 0.85 * sim.beat) * sim.speedScale);
+  sim.phaseVel += (targetPV - sim.phaseVel) * frameK(0.09, dt);
+  sim.phaseVel = Math.max(0.38, sim.phaseVel);
+  sim.phase += dt * sim.phaseVel;
+  sim.conveyor += dt * sim.phaseVel * 0.018 * (0.5 + 0.5 * sim.speedScale);
+  for (var i = 0; i < 24; i++) {
+    var bt = Math.max(0, 0.55 + 0.45 * Math.sin(sim.phase * 3 + i * 0.9));
+    sim.bands[i] += (bt - sim.bands[i]) * frameK(bt > sim.bands[i] ? 0.55 : 0.14, dt);
+  }
+  var vt = 0.45 + 0.4 * Math.abs(Math.sin(sim.phase * 2.6));
+  sim.vocal += (vt - sim.vocal) * frameK(vt > sim.vocal ? 0.65 : 0.32, dt);
+  var targetRV = 0.16 + 0.45 * sim.energy + 0.55 * sim.beat;
+  sim.ringVel += (targetRV - sim.ringVel) * frameK(0.07, dt);
+  sim.rings.forEach(function(r){ r.age += dt * sim.ringVel * 1.1; });
+  sim.rings = sim.rings.filter(function(r){ return r.age < 1; });
+  sim.basePulse = Math.max(0.20, 1.45 * Math.pow(Math.max(0, Math.min(1, sim.energy)), 1.1));
+  sim.pulse = sim.basePulse; // thicknessScale 1 = approved ~70% volume
+}
+
+/* Perimeter: counterclockwise in y-down coords (down the left edge,
+   right along the bottom, up the right, left along the top, wrapping
+   the notch). Squircle corners, k = 0.72, as in the app. */
+function squircle(a, corner, b, seg, out, amp){
+  var k = 0.72;
+  var c1x = a[0] + (corner[0] - a[0]) * k, c1y = a[1] + (corner[1] - a[1]) * k;
+  var c2x = b[0] + (corner[0] - b[0]) * k, c2y = b[1] + (corner[1] - b[1]) * k;
+  for (var i = 0; i < seg; i++) {
+    var t = i / seg, u = 1 - t;
+    out.push({ x: u*u*u*a[0] + 3*u*u*t*c1x + 3*u*t*t*c2x + t*t*t*b[0],
+               y: u*u*u*a[1] + 3*u*u*t*c1y + 3*u*t*t*c2y + t*t*t*b[1], amp: amp });
+  }
+}
+function buildPerimeter(g, offset, spacing){
+  var x0 = g.inset + offset, y0 = g.inset + offset;
+  var x1 = g.w - g.inset - offset, y1 = g.h - g.inset - offset;
+  var r = Math.max(6, g.radius - offset * 0.4);
+  if (x1 - x0 < 40 || y1 - y0 < 40) return null;
+  var pts = [];
+  function line(ax, ay, bx, by, amp){
+    var n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / (spacing || 7)));
+    for (var i = 0; i < n; i++) {
+      var f = i / n;
+      pts.push({ x: ax + (bx - ax) * f, y: ay + (by - ay) * f, amp: amp });
+    }
+  }
+  line(x0, y0 + r, x0, y1 - r, 1);
+  squircle([x0, y1 - r], [x0, y1], [x0 + r, y1], 20, pts, 1);
+  line(x0 + r, y1, x1 - r, y1, 1);
+  squircle([x1 - r, y1], [x1, y1], [x1, y1 - r], 20, pts, 1);
+  line(x1, y1 - r, x1, y0 + r, 1);
+  squircle([x1, y0 + r], [x1, y0], [x1 - r, y0], 20, pts, 1);
+  var notchBottom = g.notch ? g.notch.h + 6 : 0;
+  if (g.notch && y0 < notchBottom - 2) {
+    var nrx = g.w / 2 + g.notch.w / 2 + 6, nlx = g.w / 2 - g.notch.w / 2 - 6;
+    var cr = Math.min(14, notchBottom - y0);
+    line(x1 - r, y0, nrx + cr, y0, 1);
+    squircle([nrx + cr, y0], [nrx, y0], [nrx, y0 + cr], 14, pts, 0.35);
+    line(nrx, y0 + cr, nrx, notchBottom - cr, 0.35);
+    squircle([nrx, notchBottom - cr], [nrx, notchBottom], [nrx - cr, notchBottom], 14, pts, 0.35);
+    line(nrx - cr, notchBottom, nlx + cr, notchBottom, 0.35);
+    squircle([nlx + cr, notchBottom], [nlx, notchBottom], [nlx, notchBottom - cr], 14, pts, 0.35);
+    line(nlx, notchBottom - cr, nlx, y0 + cr, 0.35);
+    squircle([nlx, y0 + cr], [nlx, y0], [nlx - cr, y0], 14, pts, 0.35);
+    line(nlx - cr, y0, x0 + r, y0, 1);
+  } else {
+    line(x1 - r, y0, x0 + r, y0, 1);
+  }
+  squircle([x0 + r, y0], [x0, y0], [x0, y0 + r], 20, pts, 1);
+  // Arc lengths, outward normals, smoothed amp scale (detour damping
+  // marries gradually instead of stepping).
+  var n = pts.length, lens = [0], total = 0, i;
+  for (i = 1; i <= n; i++) {
+    var a = pts[i - 1], b = pts[i % n];
+    total += Math.hypot(b.x - a.x, b.y - a.y); lens.push(total);
+  }
+  var amps = pts.map(function(p){ return p.amp; });
+  for (var pass = 0; pass < 4; pass++) {
+    var prev = amps.slice();
+    for (i = 0; i < n; i++)
+      amps[i] = 0.25 * prev[(i - 1 + n) % n] + 0.5 * prev[i] + 0.25 * prev[(i + 1) % n];
+  }
+  var cx = g.w / 2, cy = g.h / 2;
+  for (i = 0; i < n; i++) {
+    var p0 = pts[(i - 1 + n) % n], p1 = pts[(i + 1) % n];
+    var nx = -(p1.y - p0.y), ny = p1.x - p0.x, m = Math.max(0.001, Math.hypot(nx, ny));
+    nx /= m; ny /= m;
+    if ((pts[i].x - cx) * nx + (pts[i].y - cy) * ny < 0) { nx = -nx; ny = -ny; }
+    pts[i].nx = nx; pts[i].ny = ny; pts[i].frac = lens[i] / total; pts[i].amp = amps[i];
+  }
+  return { pts: pts, lens: lens, total: total };
+}
+function arcSamples(g, spacing){
+  var base = g.perim, pts = base.pts, lens = base.lens, total = base.total;
+  var count = Math.max(8, Math.round(total / spacing)), out = [], seg = 0;
+  for (var k = 0; k < count; k++) {
+    var d = total * k / count;
+    while (seg < pts.length - 1 && lens[seg + 1] < d) seg++;
+    var a = pts[seg % pts.length], b = pts[(seg + 1) % pts.length];
+    var segLen = Math.max(0.001, lens[seg + 1] - lens[seg]);
+    var f = Math.max(0, Math.min(1, (d - lens[seg]) / segLen));
+    out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f,
+               nx: a.nx + (b.nx - a.nx) * f, ny: a.ny + (b.ny - a.ny) * f,
+               frac: d / total, amp: a.amp + (b.amp - a.amp) * f });
+  }
+  out.forEach(function(s){
+    var m = Math.max(0.001, Math.hypot(s.nx, s.ny)); s.nx /= m; s.ny /= m;
+  });
+  return out;
+}
+function pathOf(ctx, pts){
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+}
+function perimPath(perim){
+  if (!perim.path) {
+    var path = new Path2D();
+    path.moveTo(perim.pts[0].x, perim.pts[0].y);
+    for (var i = 1; i < perim.pts.length; i++) path.lineTo(perim.pts[i].x, perim.pts[i].y);
+    path.closePath();
+    perim.path = path;
+  }
+  return perim.path;
+}
+function smoothClosed(ctx, pts){
+  var n = pts.length;
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 0; i < n; i++) {
+    var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    ctx.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+                      p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
+  }
+  ctx.closePath();
+}
+
+function drawSine(ctx, g, gA){
+  var s = g.scale, t = sim.phase;
+  var ampScale = 0.90 + 0.28 * sim.energy + 0.12 * sim.beat;
+  var amp = 6 * sim.pulse * ampScale * s;
+  var pts = g.perim.pts.map(function(p){
+    var band = bandAt(p.frac);
+    var dyn = 0.35 + 0.9 * band + 0.55 * sim.beat + 0.4 * sim.energy;
+    var off = (Math.sin(p.frac * TAU * 14 - t * 2.4) * amp * dyn +
+               Math.sin(p.frac * TAU * 5 - t * 1.1) * amp * 0.45 * (0.5 + band)) * p.amp;
+    return { x: p.x + p.nx * off, y: p.y + p.ny * off, frac: p.frac };
+  });
+  // Married passes: one centerline, widths shrinking geometrically,
+  // cumulative opacity on a smootherstep from faint edge to bright core.
+  var maxW = Math.max(1.5, (24 * sim.basePulse + 4 - sim.pulse) * s);
+  var coreW = Math.max(0.7, (3.5 * sim.basePulse + 1.5) * s);
+  var passes = 14, outerA = 0.06 * sim.basePulse, coreA = 0.95, prevCum = 0;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (var pass = 0; pass < passes; pass++) {
+    var f = pass / (passes - 1);
+    var width = maxW * Math.pow(coreW / maxW, f);
+    var smooth = f * f * f * (f * (f * 6 - 15) + 10);
+    var cum = outerA + (coreA - outerA) * smooth;
+    var alpha = Math.max(0, Math.min(1, (cum - prevCum) / Math.max(0.0001, 1 - prevCum)));
+    prevCum = cum;
+    if (alpha < 0.002) continue;
+    var levels = 32 + Math.round(48 * f), bucket = -1;
+    ctx.lineWidth = width;
+    for (var i = 0; i <= pts.length; i++) {
+      var p = pts[i % pts.length];
+      var x = p.frac - t * 0.055; x = x - Math.floor(x);
+      var bk = Math.min(levels - 1, Math.floor(x * levels));
+      if (bk !== bucket) {
+        if (bucket >= 0) ctx.stroke();
+        bucket = bk;
+        ctx.strokeStyle = colorAt((bucket + 0.5) / levels, alpha * gA);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+}
+function drawBars(ctx, g, gA, nowMs){
+  var s = g.scale;
+  var rotation = (nowMs / 75000) % 1;
+  var mean = sim.bands.reduce(function(a, b){ return a + b; }, 0) / sim.bands.length;
+  ctx.lineCap = 'butt';
+  arcSamples(g, Math.max(5, 8.5 * s)).forEach(function(sm){
+    var bf = sm.frac - rotation; bf = bf - Math.floor(bf);
+    var band = bandAt(bf);
+    var logv = Math.log1p(Math.max(0, band) * 9) / Math.log(10);
+    var shaped = Math.pow(Math.max(0, Math.min(1, logv + (band - mean) * 1.35)), 1.9);
+    var h = (1.5 + 58 * shaped) * (0.3 + 0.7 * Math.max(sim.energy, band)) * sm.amp * s;
+    ctx.strokeStyle = colorAt(sm.frac - sim.phase * 0.055, (0.4 + 0.6 * shaped) * gA);
+    ctx.lineWidth = Math.max(0.8, Math.min(5 * s, (2.3 + 0.85 * shaped) * s));
+    ctx.beginPath();
+    ctx.moveTo(sm.x - sm.nx * 2 * s, sm.y - sm.ny * 2 * s);
+    ctx.lineTo(sm.x - sm.nx * (2 * s + h), sm.y - sm.ny * (2 * s + h));
+    ctx.stroke();
+  });
+}
+function drawPlasma(ctx, g, gA){
+  var s = g.scale;
+  var layers = [ // amp, waves, speed, maxWidth, alpha, colorShift
+    [1.2, 2, 0.40, 6.4, 0.36, 0.08],
+    [5,   2, 0.55, 7.0, 0.55, 0.00],
+    [3.5, 3, 0.85, 4.5, 0.62, 0.17],
+    [2.5, 5, 1.25, 2.4, 0.88, 0.34]
+  ];
+  var samples = arcSamples(g, Math.max(6, 7 * s)), n = samples.length;
+  var normals = samples.map(function(_, i){
+    var sx = 0, sy = 0;
+    for (var k = -4; k <= 4; k++) {
+      var sm = samples[(i + k + n) % n], w = k === 0 ? 2 : 1;
+      sx += sm.nx * w; sy += sm.ny * w;
+    }
+    var m = Math.max(0.001, Math.hypot(sx, sy));
+    return [sx / m, sy / m];
+  });
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  layers.forEach(function(L, layerIdx){
+    var outer = [], inner = [];
+    samples.forEach(function(sm, i){
+      var band = bandAt(sm.frac);
+      var off = Math.sin(sm.frac * TAU * L[1] - sim.phase * L[2] + layerIdx * 2.1) * L[0] * sim.pulse * sm.amp * s;
+      var flow = 0.5 + 0.5 * Math.sin(sm.frac * TAU * (L[1] + 1) + sim.phase * L[2] * 1.3 + layerIdx * 2.7 + band * 1.8);
+      var half = Math.max(0.25 * s, L[3] * sim.pulse * (0.38 + 0.62 * Math.pow(flow, 1.3)) *
+                          (0.55 + 0.45 * Math.max(band, sim.energy)) * sm.amp * s);
+      var cx = sm.x + normals[i][0] * off, cy = sm.y + normals[i][1] * off;
+      outer.push({ x: cx + normals[i][0] * half, y: cy + normals[i][1] * half });
+      inner.push({ x: cx - normals[i][0] * half, y: cy - normals[i][1] * half });
+    });
+    ctx.save();
+    ctx.beginPath();
+    smoothClosed(ctx, outer);
+    smoothClosed(ctx, inner);
+    ctx.clip('evenodd');
+    var a = sim.phase * 0.35 + layerIdx * 1.3;
+    var d = Math.max(g.w, g.h) * 0.75, cxm = g.w / 2, cym = g.h / 2;
+    var grad = ctx.createLinearGradient(cxm - Math.cos(a) * d, cym - Math.sin(a) * d,
+                                        cxm + Math.cos(a) * d, cym + Math.sin(a) * d);
+    for (var k = 0; k <= 8; k++)
+      grad.addColorStop(k / 8, colorAt(k / 8 - sim.phase * 0.055 + L[5], L[4] * gA));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, g.w, g.h);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function drawParticles(ctx, g, gA){
+  var s = g.scale;
+  var samples = arcSamples(g, Math.max(4, 6 * s));
+  function sampleAt(frac){
+    var f = frac - Math.floor(frac);
+    return samples[Math.min(samples.length - 1, Math.floor(f * samples.length))];
+  }
+  var vocalMod = 0.22 + 2.1 * Math.pow(Math.max(0, Math.min(1, sim.vocal)), 1.35);
+  function dot(sm, r, alpha){
+    ctx.fillStyle = colorAt(sm.frac - sim.phase * 0.08, alpha * gA);
+    ctx.beginPath(); ctx.arc(sm.x, sm.y, Math.max(0.3, r), 0, TAU); ctx.fill();
+  }
+  for (var idx = 0; idx < 150; idx++) {
+    var sm = sampleAt(idx / 150 + sim.conveyor);
+    var band = bandAt(sm.frac), hSize = hash01(idx, 777);
+    var sporadic = hSize < 0.45 ? 0.85 + 0.8 * hash01(idx, 778)
+                                : 0.35 + 2.1 * Math.pow(hSize, 2.2);
+    var sound = (0.35 + 1.5 * Math.pow(Math.max(0, band), 1.6) + 0.8 * sim.beat) * vocalMod;
+    var drift = Math.sin(sim.phase * 2.2 + idx * 1.7) * 3 * sm.amp * (0.4 + band) * s;
+    dot({ x: sm.x + sm.nx * drift, y: sm.y + sm.ny * drift, frac: sm.frac },
+        Math.max(0.4, sporadic * sound) * s, 0.45 + 0.55 * band);
+  }
+  var baseCount = g.perim.pts.length;
+  for (var i = 0; i < baseCount; i += 2) {
+    var sm2 = sampleAt(i / baseCount + sim.conveyor);
+    var band2 = bandAt(sm2.frac);
+    var tw = 0.5 + 0.5 * Math.sin(sim.phase * 6 + i * 2.3);
+    dot(sm2, (0.2 + 1.5 * tw * (0.2 + Math.pow(Math.max(0, band2), 1.5) + 0.6 * sim.beat) * vocalMod) * s,
+        0.3 + 0.6 * tw * Math.max(sim.energy, band2));
+  }
+  for (var j = 0; j < 220; j++) {
+    var sm3 = sampleAt(j / 220 + sim.conveyor * 1.7);
+    var band3 = bandAt(sm3.frac);
+    dot(sm3, (0.15 + (1.3 * Math.pow(Math.max(0, band3), 1.6) + 0.5 * sim.beat) * vocalMod) * s,
+        0.25 + 0.5 * band3);
+  }
+}
+function drawKaleido(ctx, g, gA){
+  var s = g.scale;
+  var eqAmp = sim.bands.reduce(function(a, b){ return a + b; }, 0) / sim.bands.length;
+  ctx.lineJoin = 'round';
+  arcSamples(g, Math.max(14, 30 * s)).forEach(function(sm, idx){
+    var band = bandAt(sm.frac);
+    var size = (4.5 + 8 * band) * (0.6 + 0.4 * sim.pulse) * sm.amp * s;
+    var rot = -sim.phase * (0.7 + 0.6 * sim.speedScale) + idx * 0.9;
+    [1, -1].forEach(function(sign){
+      var cx = sm.x + sm.nx * size * 0.85 * sign, cy = sm.y + sm.ny * size * 0.85 * sign;
+      var corners = [0, 1, 2].map(function(k){
+        var a = rot * sign + k * TAU / 3;
+        return { x: Math.max(3, Math.min(g.w - 3, cx + Math.cos(a) * size)),
+                 y: Math.max(3, Math.min(g.h - 3, cy + Math.sin(a) * size)) };
+      });
+      var cf = Math.abs(((sm.frac * 4) % 2 + 2) % 2 - 1);
+      ctx.strokeStyle = colorAt(cf - sim.phase * 0.055, 0.75 * gA);
+      ctx.lineWidth = Math.max(0.6, 1.1 * s);
+      pathOf(ctx, corners); ctx.stroke();
+      var bucket = Math.floor(sim.phase * 8);
+      corners.forEach(function(c, k){
+        if (hash01(idx * 3 + k + (sign > 0 ? 0 : 500), bucket) < eqAmp * 0.5) {
+          var flicker = sim.beat * (0.5 + 0.5 * Math.sin(sim.phase * 40 + idx * 3 + k));
+          if (flicker > 0.08) {
+            var r = (2.5 + 4.5 * flicker) * s;
+            ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(1, flicker * gA).toFixed(3) + ')';
+            ctx.lineWidth = Math.max(0.6, 1.1 * s);
+            ctx.beginPath();
+            ctx.moveTo(c.x - r, c.y); ctx.lineTo(c.x + r, c.y);
+            ctx.moveTo(c.x, c.y - r); ctx.lineTo(c.x, c.y + r);
+            ctx.stroke();
+          }
+        }
+      });
+    });
+  });
+}
+function drawElectric(ctx, g, gA, nowMs){
+  var s = g.scale;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineJoin = 'bevel'; ctx.lineCap = 'butt';
+  var bucket = Math.floor(sim.phase * 30) + sim.onsetSeed * 7919;
+  var samples = arcSamples(g, Math.max(2, 2.5 * s)), n = samples.length;
+  var output = Math.min(1, sim.energy);
+  var act = Math.pow(Math.max(0, output), 1.3);
+  var regularSpacing = Math.max(60, Math.round(260 - 170 * act));
+  for (var line = 0; line < 3; line++) {
+    var amps = new Array(n).fill(0);
+    var zapW = Math.pow(Math.max(0, (act - 0.18) / 0.82), 1.35);
+    for (var idx = 0; idx < n; idx++) {
+      var r = hash01(idx * 3 + line * 101, bucket);
+      var calm = (r - 0.5) * 0.35 * (1 - zapW);
+      var syncCell = hash01(Math.floor(idx / 3), Math.floor(bucket / 2));
+      var syncTooth = (Math.floor(idx / 3) % 2 === 0 ? 1 : -1) * (0.30 + 0.70 * syncCell);
+      var shifted = idx + line * 2;
+      var weaveCell = hash01(Math.floor(shifted / 3) + line * 37, Math.floor(bucket / 2) + line * 13);
+      var weaveTooth = (Math.floor(shifted / 3) % 2 === 0 ? 1 : -1) * (0.30 + 0.70 * weaveCell);
+      var tooth = 0.55 * syncTooth + 0.45 * weaveTooth;
+      var zap = (tooth * 4.4 + (r - 0.5) * 1.2) * zapW * (1 - line * 0.18);
+      amps[idx] = (calm + zap) * samples[idx].amp;
+    }
+    if (act < 0.65) {
+      var calmW = 1 - act / 0.65, prof0 = [-0.12, 1.0, -0.30, 0.10];
+      for (var gi = (line * 37) % regularSpacing; gi < n; gi += regularSpacing) {
+        var hh = (4.5 + 2.5 * act) * calmW + 2.0;
+        for (var k0 = 0; k0 < 4; k0++) {
+          var ii0 = (gi + k0) % n;
+          amps[ii0] += hh * prof0[k0] * samples[ii0].amp;
+        }
+      }
+    }
+    var idx2 = 0;
+    while (idx2 < n) {
+      var band = bandAt(samples[idx2].frac);
+      var logBand = Math.log1p(Math.max(0, band) * 9) / Math.log(10);
+      var gain = Math.pow(Math.max(0, Math.min(1, logBand)), 1.4) * (0.35 + 0.65 * sim.energy);
+      var cell = hash01(Math.floor(idx2 / 22) + line * 31, Math.floor(bucket / 3));
+      var hot = cell > 0.4 ? (cell - 0.4) * 1.7 : 0;
+      var rr = hash01(idx2 * 11 + line * 57, bucket + 29);
+      var odds = (0.0015 + 0.10 * gain * hot + 0.03 * sim.beat) * (0.15 + 2.2 * act * act);
+      if (rr > 1 - odds) {
+        var r2 = hash01(idx2 * 7 + line * 13, bucket + 41);
+        var sign = hash01(idx2, bucket + line * 71) > 0.42 ? 1 : -1;
+        var height = sign * (6.5 + 4.5 * Math.pow(r2, 0.55) * Math.max(0.4, gain));
+        var prof = [-0.16, 1.0, -0.38, 0.14];
+        for (var k = 0; k < 4; k++) {
+          var ii = (idx2 + k) % n;
+          amps[ii] += height * prof[k] * samples[ii].amp;
+        }
+        idx2 += 6 + Math.floor(hash01(idx2, bucket + 3) * (60 - 52 * act));
+      } else idx2++;
+    }
+    var pts = samples.map(function(sm, i){
+      var amp = Math.max(-11, Math.min(11, amps[i])) * s;
+      return { x: Math.max(4, Math.min(g.w - 4, sm.x + sm.nx * amp)),
+               y: Math.max(4, Math.min(g.h - 4, sm.y + sm.ny * amp)) };
+    });
+    var epath = new Path2D();
+    epath.moveTo(pts[0].x, pts[0].y);
+    pts.forEach(function(p){ epath.lineTo(p.x, p.y); });
+    epath.closePath();
+    for (var pass = 0; pass < 2; pass++) {
+      if (pass === 0) {
+        ctx.lineWidth = Math.max(0.7, (1.5 - line * 0.3) * s);
+        ctx.strokeStyle = colorAt(line * 0.12 - sim.phase * 0.06, 0.55 * gA);
+      } else {
+        ctx.lineWidth = Math.max(0.5, 0.7 * s);
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * gA).toFixed(3) + ')';
+      }
+      ctx.stroke(epath);
+    }
+  }
+  var zapPeriod = 6.0 - 5.3 * act;
+  var zapCycle = (nowMs / 1000) / zapPeriod, zapIdx = Math.floor(zapCycle);
+  var zapProb = 0.12 + 0.78 * act;
+  if (zapCycle - zapIdx < 0.16 && hash01(zapIdx, 4242) < zapProb) {
+    var branches = act > 0.55 ? 3 : (act > 0.25 ? 2 : 1);
+    for (var branch = 0; branch < branches; branch++) {
+      var startFrac = hash01(zapIdx * 3 + branch, 5151);
+      var si = Math.min(n - 1, Math.floor(startFrac * n));
+      var s0 = samples[si];
+      var dir = hash01(zapIdx + branch, 6161) > 0.35 ? -1 : 1;
+      var len = (branch === 0 ? 26 : 15) * s;
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y);
+      for (var step = 1; step <= 6; step++) {
+        var u = step / 6;
+        var jitter = (hash01(zapIdx * 17 + branch * 31 + step, 7171) - 0.5) * 9 * (1 - u * 0.5) * s;
+        ctx.lineTo(
+          Math.max(3, Math.min(g.w - 3, s0.x + s0.nx * dir * len * u + (-s0.ny) * jitter + (-s0.ny) * (branch - 1) * 4 * u * s)),
+          Math.max(3, Math.min(g.h - 3, s0.y + s0.ny * dir * len * u + s0.nx * jitter + s0.nx * (branch - 1) * 4 * u * s)));
+      }
+      ctx.lineWidth = Math.max(0.6, (branch === 0 ? 1.6 : 1.0) * s);
+      ctx.strokeStyle = colorAt(startFrac - sim.phase * 0.06, 0.85 * gA); ctx.stroke();
+      ctx.lineWidth = Math.max(0.4, 0.6 * s);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * gA).toFixed(3) + ')'; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawPulse(ctx, g, gA){
+  var s = g.scale;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  sim.rings.forEach(function(ring){
+    var fade = Math.pow(Math.max(0, 1 - ring.age), 0.8);
+    [1, -1].forEach(function(sign){
+      var front = ring.age * 26 * s * sign;
+      var bleedLen = (5 + 17 * ring.age) * s;
+      var fPerim = g.offsetPerim(front);
+      if (!fPerim) return;
+      var slices = 10, prevPerim = fPerim;
+      for (var sl = 1; sl <= slices; sl++) {
+        var u = sl / slices;
+        var tPerim = g.offsetPerim(front - bleedLen * u * sign);
+        if (!tPerim) break;
+        var band = new Path2D(perimPath(prevPerim));
+        band.addPath(perimPath(tPerim));
+        ctx.fillStyle = colorAt(ring.age - sim.phase * 0.05,
+          Math.min(1, 0.15 * fade * ring.strength * Math.pow(1 - u, 1.7)) * gA);
+        ctx.fill(band, 'evenodd');
+        prevPerim = tPerim;
+      }
+      ctx.lineWidth = Math.max(0.5, (0.9 + 2.6 * ring.strength * fade) * s);
+      ctx.strokeStyle = colorAt(ring.age - sim.phase * 0.05,
+        Math.min(1, 0.95 * fade * ring.strength) * gA);
+      ctx.stroke(perimPath(fPerim));
+    });
+  });
+  ctx.lineWidth = Math.max(0.5, (0.85 + 2.2 * sim.energy + 1.6 * sim.beat) * s);
+  ctx.strokeStyle = colorAt(-sim.phase * 0.05, (0.35 + 0.5 * sim.energy) * gA);
+  ctx.stroke(perimPath(g.perim));
+  ctx.restore();
+}
+var DRAW = { sine: drawSine, bars: drawBars, plasma: drawPlasma, particles: drawParticles,
+             kaleidoscope: drawKaleido, electric: drawElectric, pulse: drawPulse };
+
+function makeSurface(canvas, opts){
+  var surf = { canvas: canvas, ctx: canvas.getContext('2d'), visible: true, geom: null };
+  surf.resize = function(){
+    var w = opts.width(), h = opts.height();
+    if (!w || !h) return;
+    var dpr = Math.min(opts.dprCap, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var geom = { w: w, h: h, inset: opts.inset, radius: opts.radius, notch: opts.notch || null,
+                 scale: Math.max(0.42, Math.min(1, w / 1682)), dpr: dpr, cache: {} };
+    geom.perim = buildPerimeter(geom, 0);
+    geom.offsetPerim = function(offset){
+      var key = Math.round(offset);
+      if (!(key in geom.cache)) geom.cache[key] = buildPerimeter(geom, key, 16);
+      return geom.cache[key];
+    };
+    surf.geom = geom;
+  };
+  surf.draw = function(style, nowMs){
+    if (!surf.geom || !surf.visible) return;
+    var ctx = surf.ctx, g = surf.geom;
+    ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
+    ctx.clearRect(0, 0, g.w, g.h);
+    DRAW[style](ctx, g, 0.35 + 0.65 * sim.energy, nowMs);
+  };
+  surf.clear = function(){
+    if (!surf.geom) return;
+    surf.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    surf.ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+  return surf;
+}
+
+var frameCanvas = document.getElementById('frameCanvas');
+var screenCanvas = document.getElementById('screenCanvas');
+var screenEl = document.getElementById('screenMock');
+var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-style]'));
+if (frameCanvas && screenCanvas && screenEl && chips.length) {
+  var frameSurf = makeSurface(frameCanvas, {
+    width: function(){ return window.innerWidth; },
+    height: function(){ return window.innerHeight; },
+    inset: 14, radius: 28, dprCap: 1.25
+  });
+  var screenSurf = makeSurface(screenCanvas, {
+    width: function(){ return screenEl.clientWidth; },
+    height: function(){ return screenEl.clientHeight; },
+    inset: 10, radius: 18, dprCap: 1.75, notch: { w: 150, h: 24 }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries){
+      screenSurf.visible = entries[0].isIntersecting;
+    }, { rootMargin: '120px' }).observe(screenEl);
+  }
+  var activeStyle = null, previewRaf = null, lastTs = 0;
+  function resizeAll(){
+    frameSurf.resize(); screenSurf.resize();
+    if (activeStyle && reduced) drawOnce(performance.now());
+  }
+  function drawOnce(nowMs){
+    frameSurf.draw(activeStyle, nowMs);
+    screenSurf.draw(activeStyle, nowMs);
+  }
+  function loop(ts){
+    if (!activeStyle) { previewRaf = null; return; }
+    var dt = Math.min(0.1, Math.max(0.001, (ts - lastTs) / 1000 || 0.016));
+    lastTs = ts;
+    updateSim(dt, ts);
+    drawOnce(ts);
+    previewRaf = requestAnimationFrame(loop);
+  }
+  function setStyle(style){
+    activeStyle = style;
+    chips.forEach(function(chip){
+      var on = chip.getAttribute('data-style') === style;
+      chip.classList.toggle('on', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.body.classList.toggle('previewing', !!style);
+    if (style) {
+      sim.lastBeat = performance.now() - 10000;
+      sim.lastRing = sim.lastBeat;
+      if (reduced) {
+        updateSim(0.016, performance.now());
+        drawOnce(performance.now());
+      } else if (!previewRaf) {
+        lastTs = performance.now();
+        previewRaf = requestAnimationFrame(loop);
+      }
+    } else {
+      if (previewRaf) cancelAnimationFrame(previewRaf);
+      previewRaf = null;
+      frameSurf.clear(); screenSurf.clear();
+    }
+  }
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var style = chip.getAttribute('data-style');
+      setStyle(activeStyle === style ? null : style);
+    });
+  });
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeAll, 120);
+  });
+  resizeAll();
+}
+})();
+</script>
 </body>
 </html>
