@@ -1,5 +1,108 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Border Line — Support</title><style>body{font-family:-apple-system,system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1.25rem;line-height:1.6;color:#1c1c1e}label{display:block;font-weight:600;margin:1.1rem 0 .35rem}input,select,textarea{width:100%;box-sizing:border-box;font:inherit;padding:.7rem;border:1px solid #ccc;border-radius:.6rem;background:transparent;color:inherit}textarea{min-height:9rem}button{font:inherit;font-weight:700;margin-top:1.4rem;padding:.8rem 1.4rem;border:0;border-radius:.7rem;background:#1c1c1e;color:#fff;cursor:pointer}.note{color:#666}.status{display:none;margin-top:1rem;padding:.8rem;border-radius:.6rem}.ok{display:block;background:#e3f2ec;color:#0a6b54}.err{display:block;background:#fdeae4;color:#b3261e}footer{margin-top:3rem;border-top:1px solid #ddd;padding-top:1.5rem}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}button{background:#eee;color:#111}a{color:#7ab8ff}}</style></head>
-<body><h1>Border Line — Support</h1><p>Dynamic Music Visualizer for Mac</p><p>Questions, bugs, or ideas? Send a message here and it will reach the developer directly. No account needed.</p><p class="note">For a bug, your macOS version, Border Line version, and what was playing help a lot. Please don't include passwords or private information.</p>
-<form id="f"><label>Name (optional)<input id="name"></label><label>Email (optional, so I can reply)<input id="email" type="email"></label><label>Type<select id="cat"><option>Bug report</option><option>Question</option><option>Feature idea</option><option>Other</option></select></label><label>Subject<input id="subj" required></label><label>macOS / Border Line version (optional)<input id="ver"></label><label>Message<textarea id="msg" required></textarea></label><input id="honey" style="display:none"><button id="send">Send message</button><div id="st" class="status"></div></form>
-<footer><p><a href="privacy.html">Privacy Policy</a></p><p>Border Line is free.</p><p><a href="https://ko-fi.com/andresdiaz420">ko-fi.com/andresdiaz420</a></p></footer>
-<script>var E="https://formsubmit.co/ajax/adiazjmj@gmail.com";function v(id){return document.getElementById(id).value.trim()}document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var st=document.getElementById("st");if(!v("subj")||!v("msg")){st.textContent="Please add a subject and a message.";st.className="status err";return}var p={_subject:v("subj")+" (Border Line Support)",_template:"table",_captcha:"false",App:"Border Line",Type:v("cat"),Versions:v("ver")||"—",message:"App: Border Line\nType: "+v("cat")+"\n\n"+v("msg")};if(v("name"))p.name=v("name");if(v("email"))p.email=v("email");fetch(E,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(p)}).then(function(r){return r.json()}).then(function(d){st.textContent=(d.success==true||d.success=="true")?"Sent — thank you!":"Please try again in a moment.";st.className="status "+((d.success==true||d.success=="true")?"ok":"err")}).catch(function(){st.textContent="Couldn't send — try again.";st.className="status err"})});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Border Line — Support</title>
+<meta name="description" content="Support for Border Line, the Dynamic Music Visualizer for Mac.">
+<style>
+  body{font-family:-apple-system,system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1.25rem;line-height:1.6;color:#1c1c1e}
+  h1{font-size:1.8rem}.sub{color:#666}label{display:block;font-weight:600;margin:1.1rem 0 .35rem}
+  input,select,textarea{width:100%;box-sizing:border-box;font:inherit;padding:.7rem .8rem;border:1px solid #ccc;border-radius:.6rem;background:transparent;color:inherit}
+  textarea{min-height:9rem;resize:vertical}button{font:inherit;font-weight:700;margin-top:1.4rem;padding:.8rem 1.4rem;border:0;border-radius:.7rem;background:#1c1c1e;color:#fff;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}.note{color:#666;font-size:.92rem}.status{display:none;margin-top:1rem;padding:.8rem 1rem;border-radius:.6rem}
+  .status.ok{display:block;background:#e3f2ec;color:#0a6b54}.status.err{display:block;background:#fdeae4;color:#b3261e}
+  footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #ddd}
+  @media(prefers-color-scheme:dark){body{background:#111;color:#eee}.sub,.note{color:#aaa}input,select,textarea{border-color:#444}button{background:#eee;color:#111}footer{border-top-color:#333}a{color:#7ab8ff}}
+</style>
+</head>
+<body>
+<h1>Border Line — Support</h1>
+<p class="sub">Dynamic Music Visualizer for Mac</p>
+<p>Questions, bugs, or ideas? Send a message here and it will reach the developer directly. No account needed.</p>
+<p class="note">For a bug, your macOS version, Border Line version, and what was playing help a lot. Please don't include passwords or other private information.</p>
+
+<form id="supportForm" novalidate>
+  <label for="name">Your name <span class="note">(optional)</span></label>
+  <input id="name" name="name" type="text" autocomplete="name">
+  <label for="email">Your email <span class="note">(optional, so I can reply)</span></label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <label for="category">Type</label>
+  <select id="category" name="category">
+    <option>Bug report</option><option>Question</option><option>Feature idea</option><option>Other</option>
+  </select>
+  <label for="subject">Subject</label>
+  <input id="subject" name="subject" type="text" placeholder="e.g. Glow doesn't wrap around the notch" required>
+  <label for="versions">macOS / Border Line version <span class="note">(optional)</span></label>
+  <input id="versions" name="versions" type="text" placeholder="e.g. macOS 27.2, Border Line 1.0">
+  <label for="message">Message</label>
+  <textarea id="message" name="message" required></textarea>
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+  <button id="send" type="submit">Send message</button>
+  <div id="status" class="status" role="status"></div>
+</form>
+
+<footer>
+<p><a href="privacy.html">Privacy Policy</a></p>
+<p>Border Line is free.</p>
+<p><a href="https://ko-fi.com/andresdiaz420">ko-fi.com/andresdiaz420</a></p>
+</footer>
+
+<script>
+(function(){
+  // Same free FormSubmit service as the MedQA support page, separate form.
+  // Routing is by subject suffix, so each app can have its own support page
+  // and inbox filter: "(Border Line Support)", "(MedQA Anki Support)", etc.
+  // NOTE: replace the address in ENDPOINT with FormSubmit's random-string
+  // alias (sent after email confirmation) to keep it out of page source too.
+  var ENDPOINT = "https://formsubmit.co/ajax/adiazjmj@gmail.com";
+  var SUFFIX = "(Border Line Support)";
+  var form = document.getElementById("supportForm");
+  var status = document.getElementById("status");
+  var send = document.getElementById("send");
+  function val(id){ return document.getElementById(id).value.trim(); }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    status.className = "status";
+    if(!val("subject") || !val("message")){
+      status.textContent = "Please add a subject and a message.";
+      status.className = "status err"; return;
+    }
+    if(val("email") && !/^\S+@\S+\.\S+$/.test(val("email"))){
+      status.textContent = "That reply email doesn't look right — check it, or leave it blank.";
+      status.className = "status err"; return;
+    }
+    var body = ["App: Border Line", "Type: " + val("category")];
+    if(val("versions")) body.push("Versions: " + val("versions"));
+    body.push("", val("message"), "", "—", "Sent from the Border Line support page");
+    var payload = {
+      _subject: val("subject") + " " + SUFFIX,
+      _template: "table", _captcha: "false", _honey: "",
+      App: "Border Line", Type: val("category"),
+      Versions: val("versions") || "—", message: body.join("\n")
+    };
+    if(val("name")) payload.name = val("name");
+    if(val("email")) payload.email = val("email");
+    send.disabled = true; send.textContent = "Sending…";
+    fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(d){
+        if(d && (d.success === true || d.success === "true")){
+          status.textContent = "Sent — thank you! Your message is on its way.";
+          status.className = "status ok"; form.reset();
+        } else {
+          status.textContent = "The form service didn't accept that just now — please wait a moment and try again.";
+          status.className = "status err";
+        }
+      })
+      .catch(function(){
+        status.textContent = "Couldn't send just now — check your connection and try again.";
+        status.className = "status err";
+      })
+      .finally(function(){ send.disabled = false; send.textContent = "Send message"; });
+  });
+})();
+</script>
+<div style="text-align:center;font-size:10px;opacity:.45;padding:24px 0 10px" aria-hidden="true">▢∟</div>
+</body>
+</html>
