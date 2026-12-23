@@ -420,13 +420,32 @@ function bandAt(frac){
   return sim.bands[i] * (1 - f) + sim.bands[i + 1] * f;
 }
 function frameK(k, dt){ return 1 - Math.pow(1 - k, dt * 60); }
-/* Real audio only. No placeholder movement: every value below comes
-   from the analyser of the song actually playing. Silence or pause
-   decays everything to zero and the border rests. */
-var audioState = { analyser: null, freq: null, time: null, playing: false };
+/* Two modes, Andy's cycle: a style pill tapped while no song is
+   playing runs the soundless website showcase preview (the original
+   on-load animation); starting a song takes over with real analyser
+   audio only; pausing the song fades the effect to rest until a pill
+   is tapped again. Song mode never uses placeholder movement. */
+var audioState = { analyser: null, freq: null, time: null, playing: false,
+                   mode: 'rest' }; // 'rest' | 'soundless' | 'song'
 function updateSim(dt, nowMs){
   var energy = 0, vocal = 0, flux = 0, pianoBreadth = 0;
-  if (audioState.playing && audioState.analyser) {
+  if (audioState.mode === 'soundless' && !audioState.playing) {
+    // Soundless showcase: the original preview energy/bands/beat,
+    // feeding the same latest-style drawing code as song mode.
+    var t0 = sim.phase;
+    energy = 0.55 + 0.45 * Math.abs(Math.sin(t0 * 2.2)) * (0.7 + 0.3 * Math.sin(t0 * 5.7));
+    vocal = 0.45 + 0.4 * Math.abs(Math.sin(t0 * 2.6));
+    for (var bi = 0; bi < 24; bi++) {
+      var bt = Math.max(0, 0.55 + 0.45 * Math.sin(sim.phase * 3 + bi * 0.9));
+      sim.bands[bi] += (bt - sim.bands[bi]) * frameK(bt > sim.bands[bi] ? 0.55 : 0.14, dt);
+      sim.prevBands[bi] = sim.bands[bi];
+    }
+    var beatMs = 60000 / 122;
+    if (nowMs - sim.lastRing >= beatMs) {
+      sim.beat = 1; sim.onsetSeed++; sim.lastRing = nowMs; sim.lastPiano = nowMs;
+      sim.rings.push({ age: 0, strength: 0.6 + 0.4 * energy, kind: 'piano' });
+    }
+  } else if (audioState.playing && audioState.analyser) {
     var an = audioState.analyser;
     an.getByteFrequencyData(audioState.freq);
     an.getByteTimeDomainData(audioState.time);
@@ -621,6 +640,17 @@ function smoothClosed(ctx, pts){
   ctx.closePath();
 }
 
+/* Married ends: a non-integer wave count would make frac=1 land at a
+   different offset than frac=0, leaving a positional seam where the
+   perimeter wraps (upper left). Warp the cycle count with a
+   smootherstep correction so the total around the loop is a whole
+   number of waves while local wavelength still stretches/compresses;
+   derivative matches at both ends, so position and slope marry. */
+function marriedCycles(frac, waves){
+  var delta = waves - Math.round(waves);
+  var sm = frac * frac * frac * (frac * (frac * 6 - 15) + 10);
+  return waves * frac - delta * sm;
+}
 function drawSine(ctx, g, gA){
   var s = g.scale, t = sim.sinePhase;
   var ampScale = 0.90 + 0.28 * sim.energy + 0.12 * sim.beat;
@@ -628,7 +658,7 @@ function drawSine(ctx, g, gA){
   var pts = g.perim.pts.map(function(p){
     var band = bandAt(p.frac);
     var dyn = 0.35 + 0.9 * band + 0.55 * sim.beat + 0.4 * sim.energy;
-    var off = (Math.sin(p.frac * TAU * sim.sineWaves - t * 2.4) * amp * dyn +
+    var off = (Math.sin(marriedCycles(p.frac, sim.sineWaves) * TAU - t * 2.4) * amp * dyn +
                Math.sin(p.frac * TAU * 5 - t * 1.1) * amp * 0.45 * (0.5 + band)) * p.amp;
     return { x: p.x + p.nx * off, y: p.y + p.ny * off, frac: p.frac };
   });
@@ -734,8 +764,16 @@ function drawParticles(ctx, g, gA){
   var s = g.scale;
   var samples = arcSamples(g, Math.max(4, 6 * s));
   function sampleAt(frac){
+    // Interpolate circularly so dots marry across the wrap instead of
+    // jumping a whole sample step at the seam.
     var f = frac - Math.floor(frac);
-    return samples[Math.min(samples.length - 1, Math.floor(f * samples.length))];
+    var pos = f * samples.length, i0 = Math.floor(pos) % samples.length;
+    var i1 = (i0 + 1) % samples.length, u = pos - Math.floor(pos);
+    var a = samples[i0], b = samples[i1];
+    var nx = a.nx + (b.nx - a.nx) * u, ny = a.ny + (b.ny - a.ny) * u;
+    var m = Math.max(0.001, Math.hypot(nx, ny));
+    return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u,
+             nx: nx / m, ny: ny / m, frac: f, amp: a.amp + (b.amp - a.amp) * u };
   }
   var vocalMod = 0.22 + 2.1 * Math.pow(Math.max(0, Math.min(1, sim.vocal)), 1.35);
   function dot(sm, r, alpha){
@@ -867,6 +905,22 @@ function drawElectric(ctx, g, gA, nowMs){
         }
         idx2 += 6 + Math.floor(hash01(idx2, bucket + 3) * (60 - 52 * act));
       } else idx2++;
+    }
+    // Marry both ends positionally: hash-driven teeth are not periodic,
+    // so circularly blend amplitudes across the wrap (upper left) —
+    // fully smoothed at the seam, untouched away from it.
+    var seamW = Math.min(28, Math.floor(n / 12));
+    if (seamW > 2) {
+      var origAmps = amps.slice();
+      for (var si = -seamW; si <= seamW; si++) {
+        var sIdx = (si + n) % n, wSum = 0, aSum = 0;
+        for (var sd = -seamW; sd <= seamW; sd++) {
+          var sw = Math.exp(-Math.pow(sd / (seamW / 2), 2));
+          wSum += sw; aSum += sw * origAmps[(si + sd + n * 2) % n];
+        }
+        var blend = 0.5 * (1 + Math.cos(Math.PI * si / seamW));
+        amps[sIdx] = (1 - blend) * origAmps[sIdx] + blend * (aSum / wSum);
+      }
     }
     var pts = samples.map(function(sm, i){
       var amp = Math.max(-11, Math.min(11, amps[i])) * s;
@@ -1050,7 +1104,19 @@ if (frameCanvas && screenCanvas && screenEl && chips.length) {
   chips.forEach(function(chip){
     chip.addEventListener('click', function(){
       var style = chip.getAttribute('data-style');
-      setStyle(activeStyle === style ? null : style);
+      if (audioState.playing) {
+        // Song takes over: pills only switch the adaptive style.
+        setStyle(style);
+      } else if (audioState.mode === 'soundless' && activeStyle === style) {
+        // Tapping the previewing style again rests it.
+        audioState.mode = 'rest';
+        setStyle(null);
+      } else {
+        // No song / song paused: pill plays that style soundlessly,
+        // including re-tapping the style that just faded on pause.
+        audioState.mode = 'soundless';
+        setStyle(style);
+      }
     });
   });
   var resizeTimer = null;
@@ -1133,21 +1199,23 @@ if (musicEl && SONGS.length) {
       var art = document.querySelector('.art');
       if (art && SONGS[i].gradient) art.style.background = SONGS[i].gradient;
     }
+    audioState.mode = 'song';
     if (!activeStyle) setStyle('sine');
     audio.play();
   }
   audio.addEventListener('play', function(){
-    audioState.playing = true; setIcons();
+    audioState.playing = true; audioState.mode = 'song'; setIcons();
     if (activeStyle && !previewRaf && !reduced) {
       lastTs = performance.now();
       previewRaf = requestAnimationFrame(loop);
     }
   });
   audio.addEventListener('pause', function(){
-    audioState.playing = false; setIcons();
+    // Pause fades/hides the effect to rest until a pill is tapped.
+    audioState.playing = false; audioState.mode = 'rest'; setIcons();
   });
   audio.addEventListener('ended', function(){
-    audioState.playing = false; setIcons();
+    audioState.playing = false; audioState.mode = 'rest'; setIcons();
     if (current >= 0) rows[current].slider.value = '0';
   });
   audio.addEventListener('timeupdate', function(){
