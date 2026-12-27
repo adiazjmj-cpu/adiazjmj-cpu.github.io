@@ -83,6 +83,8 @@
   .topbar a.home-link{color:rgba(201,205,214,.58)}
   .topbar .brand:hover,.topbar a.home-link:hover{color:rgba(244,241,232,.94)}
   .topbar .brand:hover small{color:rgba(216,185,120,.94)}
+  .showcase{margin-top:16px;padding:10px;position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045) 42%,rgba(125,211,252,.07) 72%,rgba(255,255,255,.10));-webkit-backdrop-filter:blur(3px) saturate(175%) brightness(1.10);backdrop-filter:url(#liquid-glass) blur(1.2px) saturate(175%) brightness(1.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 1px 0 0 rgba(125,211,252,.34),inset -1px 0 0 rgba(244,114,182,.22),0 18px 42px rgba(0,0,0,.42)}
+  .showcase video{display:block;width:min(100%,560px);aspect-ratio:1;margin:0 auto;border-radius:14px;background:#04060b}
   @media(max-width:600px){body::before{width:150vmin;right:-62vmin;top:-24vmin;opacity:.86}}
 </style>
 </head>
@@ -138,6 +140,10 @@
   <section class="open-source">
     <h2>Open source — remix it</h2>
     <p>Earth Fidget is open source under the Apache License 2.0. <a href="https://github.com/adiazjmj-cpu/earth-fidget">View the source on GitHub</a> — remix it, learn from it, or build your own version, with credit as the license requires.</p>
+  </section>
+
+  <section class="showcase">
+    <video controls playsinline preload="metadata" poster="showcase-poster.jpg" src="showcase.mp4"></video>
   </section>
 
   <footer>
