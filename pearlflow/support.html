@@ -62,8 +62,10 @@ and give access to every Pearlflow feature.</p>
   over your home Wi-Fi. There is no server in between.</li>
   <li>Your photos never leave your home network. Pearlflow does not
   upload anything to the internet.</li>
-  <li>There is no account, no cloud, and no tracking.
-  Pearlflow collects no data about you.</li>
+  <li>There is no account, no cloud, and no tracking. We cannot
+  access your data: that is a technical guarantee, not only a
+  promise, because processing is entirely local and there is no
+  developer server for it to go to.</li>
   <li>Your originals are never changed. Pearlflow only reads them,
   and Pull saves a copy to your phone.</li>
 </ul>
@@ -91,7 +93,37 @@ and give access to every Pearlflow feature.</p>
 </ul>
 
 <h2>Contact</h2>
-<p>A contact form is on its way. For a bug, note your iOS version, Pearlflow version, Mac model, and which setup step you reached — that helps a lot. Please don't include passwords or private photos in any support message.</p>
+<p>Questions, bugs, or ideas? Send a message here and it will reach
+the developer directly. No account needed.</p>
+<p class="note">For a bug, your iOS version, Pearlflow version, Mac
+model, and which setup step you reached help a lot. Please don't
+include passwords or private photos.</p>
+
+<form id="supportForm" action="https://formsubmit.co/adiazjmj@gmail.com" method="POST" novalidate>
+  <input type="hidden" name="_subject" id="fsubject" value="Pearlflow support (Pearlflow Support)">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_next" value="https://adiazjmj-cpu.github.io/pearlflow/support.html?sent=1">
+  <input type="hidden" name="App" value="Pearlflow">
+  <label for="name">Your name <span class="note">(optional)</span></label>
+  <input id="name" name="name" type="text" autocomplete="name">
+  <label for="email">Your email <span class="note">(optional, so I can reply)</span></label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <label for="category">Type</label>
+  <select id="category" name="category">
+    <option>Bug report</option><option>Question</option><option>Feature idea</option><option>Other</option>
+  </select>
+  <label for="subject">Subject</label>
+  <input id="subject" name="subject" type="text" placeholder="e.g. Pairing code won't scan" required>
+  <label for="versions">iOS / Pearlflow version <span class="note">(optional)</span></label>
+  <input id="versions" name="versions" type="text" placeholder="e.g. iOS 27.2, Pearlflow 1.0">
+  <label for="message">Message</label>
+  <textarea id="message" name="message" required></textarea>
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+  <button id="send" type="submit">Send message</button>
+  <div id="status" class="status" role="status"></div>
+</form>
+
 
 <footer>
 <p><a href="privacy.html">Privacy Policy</a></p>
@@ -102,5 +134,18 @@ It unlocks nothing — everything is already yours.</p>
 </footer>
 
 
+<script>
+(function(){
+  var form=document.getElementById("supportForm"),status=document.getElementById("status");
+  function val(id){return document.getElementById(id).value.trim();}
+  if(location.search.indexOf("sent=1")>-1){status.textContent="Sent - thank you! Your message is on its way.";status.className="status ok";}
+  form.addEventListener("submit",function(e){
+    if(!val("subject")||!val("message")){e.preventDefault();status.textContent="Please add a subject and a message.";status.className="status err";return;}
+    if(val("email")&&!/^\S+@\S+\.\S+$/.test(val("email"))){e.preventDefault();status.textContent="That reply email doesn't look right - check it, or leave it blank.";status.className="status err";return;}
+    document.getElementById("fsubject").value=val("subject")+" (Pearlflow Support)";
+    var b=document.getElementById("send");b.disabled=true;b.textContent="Sending…";
+  });
+})();
+</script>
 </body>
 </html>
